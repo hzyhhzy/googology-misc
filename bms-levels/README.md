@@ -42,7 +42,7 @@
 
 点“用通用改写复算”可以核对这 317 列。另一个“试算两行 122 列”示例从 2 列开始加 20 整层，公式给出 `3 × 4²⁰ − 1 = 3,298,534,883,327` 列。可直接输入列号定位，避免导出全文。
 
-## Lean 4 证明和复核
+## Lean 4 已证明哪些结论
 
 [主定理](lean/BMVerified.lean)适用于任意有限高度和宽度的原版层级表。`normalize_correct` 给出标准性、等秩、同高唯一性及输出宽度界。`normalize_fixed` 刻画已标准的输入，`methods_agree` 证明 Lean 的各通用路线结果相同。`columns_iff` 把结论接到按列读写的接口，`convert_result` 保证合法输入的结果非空，数值和父地址均能回读。
 
@@ -52,15 +52,30 @@ $$
 2^{\min\left(\binom{n}{2},\,(n-1)\max(1,h-1)\right)}.
 $$
 
-准备 Python 3.10 或更高版本、Git 和带 Lake 的 Lean 4.33.1。从仓库根目录运行以下命令。首次获取依赖和 Mathlib 缓存需要联网。
+对于[上升链](lean/extensions/README.zh-CN.md)，[补充定理](lean/extensions/RiseVerified.lean)还证明了压缩公式的精确列数和按列查询的正确性。若链上有 `f` 次分裂，标准式恰有 `3 × 2^f` 列。每个有效位置的父地址和层级值都与通用算法一致，无需先展开前面的列。对每个 `n ≥ 4`，都存在一个 `2n−5` 行、`n` 列的例子，标准式有 `3 × 2^(n−3)` 列。
+
+**验证边界**。网页保留了早期的“尚未完成形式化验证”提示。[通用证明说明](lean/README.zh-CN.md)中的 `ordinary-bms.html` 对应这里的 `index.html`。Lean 证明覆盖通用换算算法及其终止性，另有上述上升链扩展。网页的两行四份复制公式、JavaScript 与 Lean 实现对所有输入的等价性、文本解析及浏览器交互仍在证明范围外。超大输入可能耗尽时间或内存。
+
+## 复核步骤
+
+准备 Python 3.10 或更高版本、Git 和带 Lake 的 Lean 4.33.1。网页交叉测试另需 Node.js。从仓库根目录开始，依次运行以下命令。首次获取依赖和 Mathlib 缓存需要联网。
 
 ```sh
 cd bms-levels/lean
 python verify.py --setup
+python extensions/verify_extensions.py
+cd ..
+python tests/compare.py
 ```
 
-已有依赖时运行 `python verify.py`，内存受限可加 `--jobs 1`。脚本从源码编译 175 个 BM 模块和 13 个共享模块，运行 [13 个实例](lean/BMExamples.lean)，并检查 [23 项公理依赖](lean/BMAudit.lean)，只允许 `propext`、`Classical.choice`、`Quot.sound`。共享模块可能报告已有的弃用警告。原始文件校验清单见 [SHA256SUMS](lean/SHA256SUMS)，有 `sha256sum` 时可在上述目录运行 `sha256sum -c SHA256SUMS`。
+| 步骤 | 检查内容 |
+| --- | --- |
+| [通用证明](lean/verify.py) | 从源码编译 175 个 BM 模块和 13 个共享模块，运行 [13 个实例](lean/BMExamples.lean)，检查 [23 项公理依赖](lean/BMAudit.lean)。 |
+| [上升链扩展](lean/extensions/verify_extensions.py) | 编译 26 个模块，运行 [32 个小例和一次 100 列输入的末列查询](lean/extensions/RiseTests.lean)，检查 4 项公理依赖。 |
+| [网页交叉测试](tests/README.zh-CN.md) | 用 Node.js 运行网页内的算法，与 Lean 的 `BM.Table.columns` 比较 139 次，逐项核对拒绝结果或完整输出，含两种压缩公式的小例。 |
 
-**验证边界**。网页保留了早期的“尚未完成形式化验证”提示。随附的 [Lean 证明说明](lean/README.zh-CN.md)中，`ordinary-bms.html` 对应这里的 `index.html`。已证明的是 Lean 中的通用换算算法及其终止性。网页的两类压缩公式、随机访问、JavaScript 搜索优化、文本解析及浏览器交互均在证明范围外。超大输入仍可能耗尽时间或内存。
+已有依赖时可去掉 `--setup`，内存受限时可给 `verify.py` 加 `--jobs 1`。后两步使用第一步生成的 `lean/.build/lean`。两个证明脚本只允许 `propext`、`Classical.choice`、`Quot.sound` 这三项公理依赖。共享模块可能报告已有的弃用或代码风格警告。交叉测试仅覆盖所选样例。
+
+[SHA256SUMS](lean/SHA256SUMS) 原样保留通用证明包的 196 项校验值，范围不含网页、上升链扩展或交叉测试。有 `sha256sum` 时可在 `bms-levels/lean` 中运行 `sha256sum -c SHA256SUMS`。
 
 [共享证明中的第三方模块](lean/shared/OrdinalFormal/ReflectionTransport.lean)保留原始来源和修改说明，所附 [Apache 2.0 许可文本](lean/1Y-Apache-2.0.txt)适用于相应的第三方代码。
