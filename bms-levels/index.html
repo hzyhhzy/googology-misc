@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>BMS 标准化换算器 · 原版 BM4</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f6f7;--panel:#fff;--ink:#142c35;--muted:#526972;--soft:#f4f7f8;--line:#d9e3e6;--strong:#b6c6ca;
+  --accent:#086956;--accent2:#005544;--tint:#e5f5ef;--action:#0c6c59;--focus:#228fda;
+  --info:#2857a5;--infoBg:#ebf1fd;--warm:#985009;--warmBg:#fff0d8;--danger:#b33142;--alert:#fff0f2;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#10191e;--panel:#172329;--ink:#e3edf1;--muted:#b1c3ca;--soft:#202e35;--line:#31434c;
+    --strong:#526972;--accent:#75dcbb;--accent2:#97f2d5;--tint:#143f38;--action:#0a7660;--focus:#8ccfff;
+    --info:#a9c8ff;--infoBg:#253b5e;--warm:#ffcb89;--warmBg:#47321b;--danger:#ff9ca8;--alert:#431f2b}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+main,header,footer{width:min(1190px,94%);margin:auto}
+header,.row,.actions,.legend,.options,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:25px 1px 20px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{display:block;width:42px;height:42px;color:var(--accent)}
+h1,h2,h3,p,pre{margin:0}
+h1{font-size:24px;line-height:1.35;letter-spacing:.015em;font-weight:680}
+h2{font-size:17px;line-height:1.5;font-weight:650}
+h3{font-size:14px;font-weight:640}
+.sub,.note,footer,small{font-size:13px;color:var(--muted)}
+.sub{font-size:12px;letter-spacing:.08em;margin-top:1px}
+header a{color:var(--muted);text-decoration:none}
+header a:hover{color:var(--accent);text-decoration:underline}
+main{display:grid;grid-template-columns:minmax(340px,.82fr) minmax(0,1.38fr);gap:16px;align-items:start}
+section,details.guide{background:var(--panel);border:1px solid var(--line);border-radius:15px;min-width:0;padding:21px}
+.full{grid-column:1/-1}
+section{display:flex;flex-direction:column;gap:15px}
+section.top{align-self:stretch}
+.spread{justify-content:space-between}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.stack{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--strong);border-radius:8px;background:var(--panel);min-width:0;max-width:100%}
+button,select{cursor:pointer;min-height:34px;padding:6px 11px;line-height:1.35}
+select{padding-right:5px;font-size:13px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:550;transition:background .14s}
+button:not(:disabled):hover,select:hover{border-color:var(--accent);background-color:var(--tint);color:var(--accent)}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.primary{color:#fff;background:var(--action);border:1px solid transparent;font-size:15px;min-height:43px;font-weight:620;flex:1;padding:9px 17px}
+button.primary:not(:disabled):hover{background:#085544;color:white;border-color:transparent}
+button.stop{background:var(--alert);color:var(--danger);min-height:43px}
+button svg{height:16px;width:16px;flex:none}
+button.quiet{background:var(--soft);border-color:transparent;color:var(--ink)}
+button.sample{font-weight:500;font-size:12px;padding:5px 9px;min-height:30px}
+input[type=text]{padding:5px 8px;min-height:34px}
+input[type=range]{width:100%;min-width:80px;flex:1 1 130px;border:none;accent-color:var(--accent);cursor:pointer}
+textarea{padding:13px 14px;width:100%;resize:vertical;min-height:108px;line-height:1.65;font:16px/1.65 var(--mono);background:var(--soft);overflow-wrap:anywhere}
+code,.numbers,pre{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:15px;max-height:170px;overflow:auto;user-select:text}
+.notice{border-radius:9px;padding:9px 12px;background:var(--alert);color:var(--danger);font-size:13px;overflow-wrap:anywhere}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.options label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.options select{width:100%;color:var(--ink);height:36px}
+.actions{margin-top:auto}
+.segment{display:inline-flex;padding:3px;border-radius:9px;background:var(--soft);gap:2px}
+.segment button{font-size:13px;padding:5px 12px;min-height:30px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:7px;white-space:nowrap}
+.segment button[aria-pressed=true]{border:1px solid var(--line);background:var(--panel);color:var(--accent);box-shadow:0 1px 3px #081f2510;font-weight:670}
+.metrics{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+#dimensions{font-size:22px;line-height:1.4;font-weight:660;overflow-wrap:anywhere}
+#width{color:var(--accent)}
+.tag{display:inline-block;background:var(--tint);color:var(--accent);border-radius:6px;padding:3px 8px;line-height:1.6;font-weight:610;font-size:12px}
+#textout{display:block;height:215px;min-height:108px;background:var(--tint);color:var(--accent2);
+  border:1px solid transparent;cursor:text;user-select:text;-webkit-user-select:text;
+  font-size:15px;line-height:1.75;word-break:break-all;overflow-wrap:anywhere;white-space:pre-wrap;overflow:auto;resize:vertical}
+#textout:hover{border-color:var(--strong)}
+#textout::selection{color:white;background:#1862b5}
+#download{color:var(--accent);font-weight:600;text-underline-offset:3px;padding:6px 1px}
+.result{display:grid;gap:13px;min-width:0}
+.result .note{overflow-wrap:anywhere}
+.foot{border-top:1px solid var(--line);padding-top:13px;margin-top:auto}
+.sep{height:1px;background:var(--line)}
+.matrix{overflow:auto;max-width:100%;max-height:345px;min-width:0;scrollbar-width:thin}
+table{border-collapse:separate;border-spacing:0;min-width:100%;font:14px/1.35 var(--mono);text-align:center;white-space:nowrap}
+th,td{padding:5px 6px;min-width:28px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:500}
+thead th{position:sticky;top:0;z-index:2}
+tr>:first-child{position:sticky;left:0;z-index:1;min-width:30px}
+thead tr>:first-child{z-index:3}
+th .mark{font-size:11px;font-weight:700;margin-left:3px}
+td.zero{color:var(--muted)}
+.anchor,.witness,.raised{font-weight:650}
+.anchor{color:var(--info)!important;background:var(--infoBg)}
+.witness{color:var(--warm)!important;background:var(--warmBg)}
+.raised{color:var(--accent)!important;background:var(--tint)}
+#start{font:14px var(--mono);width:8.5em}
+#locateOutput{gap:6px}
+#extent{overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+details[open] summary{margin-bottom:10px}
+#inputReadout pre{font-size:13px;margin:3px 0 10px;max-height:104px}
+.traceControls{flex:1 1 420px;max-width:620px}
+#stepText{color:var(--muted);font-size:13px;min-width:66px;text-align:center}
+#traceTitle{font-size:16px;font-weight:650}
+#explanation{line-height:1.8}
+#movement{display:flex;flex-direction:column;gap:12px}
+.legend{font-size:12px;color:var(--muted);gap:6px 10px}
+.legend span{padding:2px 8px;border-radius:5px}
+.traceTables{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.traceTables table{min-width:min(100%,350px)}
+.traceTables .matrix{max-height:240px}
+#traceCode{font-size:13px;overflow-wrap:anywhere;max-height:110px;overflow:auto}
+#traceCode code{color:var(--ink)}
+details.guide{padding:16px 21px}
+.guide summary{color:var(--ink);font-weight:600;font-size:14px}
+.guide p{margin:8px 0}
+.guide h3{margin-top:15px}
+footer{padding:17px 4px 32px;line-height:1.8}
+@media(max-width:940px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .traceTables{grid-template-columns:minmax(0,1fr)}
+  section.top{align-self:auto}
+  textarea{min-height:85px}
+  .actions{margin-top:0}
+}
+@media(max-width:520px){
+  header{padding:16px 2px 12px}
+  header .note{display:none}
+  h1{font-size:21px}
+  .logo{width:36px;height:36px}
+  main{gap:12px}
+  section,details.guide{padding:15px 13px;border-radius:12px}
+  section{gap:12px}
+  .options{gap:7px}
+  .options select{font-size:13px;padding-left:6px}
+  .traceControls input[type=range]{order:5;flex-basis:100%}
+  pre{font-size:14px}
+  #dimensions{font-size:19px}
+  .sub{letter-spacing:.02em}
+}
+@media(max-width:355px){.options{grid-template-columns:1fr}header a{display:none}}
+@media(pointer:coarse){button,select,.options select,button.sample,.segment button{min-height:41px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 44 44" aria-hidden="true" fill="currentColor">
+      <path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M9 4H4v36h5M35 4h5v36h-5"/>
+      <rect x="10" y="10" width="6" height="6" rx="1.5"/><rect x="19" y="10" width="6" height="6" rx="1.5"/><rect x="28" y="10" width="6" height="6" rx="1.5"/>
+      <g opacity=".28"><rect x="10" y="19" width="6" height="6" rx="1.5"/><rect x="10" y="28" width="6" height="6" rx="1.5"/><rect x="19" y="28" width="6" height="6" rx="1.5"/></g>
+      <rect x="19" y="19" width="6" height="6" rx="1.5"/><rect x="28" y="19" width="6" height="6" rx="1.5"/><rect x="28" y="28" width="6" height="6" rx="1.5"/>
+    </svg>
+    <div><h1>BMS 标准化换算器</h1><p class="sub">Bashicu Matrix System · 原版 BM4</p></div>
+  </div>
+  <div class="row"><span class="note">本地计算 · 无需联网</span><a href="#guide" id="help">使用说明 ↓</a></div>
+</header>
+<main>
+  <section class="top" aria-labelledby="inputTitle">
+    <div class="spread"><h2 id="inputTitle">输入矩阵</h2>
+      <select id="layout" aria-label="输入排列"><option value="cols">按列输入</option><option value="rows">按行输入</option></select>
+    </div>
+    <div class="stack">
+      <textarea rows="3" id="source" aria-label="输入矩阵" aria-describedby="syntax" spellcheck="false" autocomplete="off" autocapitalize="off">(0,0,0)(1,1,0)(2,2,0)(3,3,1)(4,4,1)(5,2,1)(6,2,0)</textarea>
+      <p class="note" id="syntax">列尾的 0 可省略。()(1)(2,1) 与 00 10 21 等价。</p>
+    </div>
+    <div class="options">
+      <label>输入约定<select id="mode">
+        <option value="numeric">原版数值</option><option value="parents">原版父地址</option>
+      </select></label>
+      <label>算法<select id="method">
+        <option value="auto">自动选择</option><option value="general">通用改写</option>
+        <option value="sparse">稀疏分离</option><option value="reference">逐行分离</option>
+      </select></label>
+    </div>
+    <div class="stack"><div class="group" id="examples"><span class="note">例子</span>
+      <button class="sample quiet" data-example="two">两行</button>
+      <button class="sample quiet" data-example="short">省略零</button>
+      <button class="sample quiet" data-example="three">7 列 → 20 列</button>
+      <button class="sample quiet" data-example="twoPower">两行指数 · 20 → 317</button>
+    </div></div>
+    <p id="error" class="notice" role="alert" hidden></p>
+    <div class="actions">
+      <button class="primary" id="run">标准化 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+      <button class="stop" id="stop" hidden>停止</button><span class="note" id="shortcut">Ctrl + Enter</span>
+    </div>
+  </section>
+  <section class="top" aria-labelledby="resultTitle">
+    <div class="spread">
+      <h2 id="resultTitle">标准式</h2>
+      <div class="segment" role="group" aria-label="显示方式">
+        <button id="numeric" aria-pressed="true">数值</button><button id="parents" aria-pressed="false">父地址</button>
+      </div>
+    </div>
+    <p id="status" role="status" class="note">正在初始化…</p>
+    <div id="answer" class="result" hidden>
+      <div class="metrics" aria-live="polite"><span id="dimensions"><span id="beforeSize"></span> → <span id="width"></span></span>
+        <span class="tag" id="verdict"></span></div>
+      <div class="spread note"><span id="algorithmLabel"></span><span>拖选可复制部分内容</span></div>
+      <textarea id="textout" aria-label="标准式文本" readonly spellcheck="false" wrap="soft"></textarea>
+      <div id="locateOutput" class="row" hidden>
+        <span class="note" id="extent"></span>
+        <label for="start" class="note">定位到第</label><input id="start" type="text" inputmode="numeric" value="1" aria-label="起始列号">
+        <span class="note">列</span><button id="go">定位</button>
+      </div>
+    </div>
+    <div id="tools" class="foot spread" hidden>
+      <div class="group">
+        <span id="feedback" class="note" role="status"></span>
+        <a id="download" hidden>保存 .txt</a>
+      </div>
+      <div class="group">
+        <button id="copy"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="11" height="11" rx="2"/><path d="M3 13V5q0-2 2-2h8"/></svg><span id="copyLabel">复制标准式</span></button>
+        <button id="save" class="quiet">导出全文 .txt</button>
+      </div>
+    </div>
+  </section>
+  <section class="full" id="analysis" hidden>
+    <div class="spread">
+      <h2 id="historyTitle">改写过程</h2>
+      <div class="traceControls group" id="nav">
+        <button id="prev">上一步</button>
+        <input type="range" min="1" max="1" id="slider" value="1" aria-label="改写步骤">
+        <span id="stepText" class="numbers"></span>
+        <button id="next">下一步</button>
+      </div>
+    </div>
+    <div id="movement" hidden>
+      <div class="spread">
+        <h3 id="traceTitle"></h3>
+        <div class="legend"><span class="anchor">a 起点</span><span class="witness">v 块首 · x 失配列</span><span class="raised">改写后</span></div>
+      </div>
+      <p id="explanation" aria-live="polite"></p>
+      <div class="traceTables">
+        <div class="stack"><h3 id="oldTitle"></h3><div class="matrix" id="oldTable"></div></div>
+        <div class="stack"><h3 id="newTitle"></h3><div class="matrix" id="newTable"></div></div>
+      </div>
+      <div id="traceCode" class="note"></div>
+    </div>
+    <div class="stack" id="formula" hidden></div>
+    <p class="note" id="historyNote" hidden></p>
+    <details id="inputReadout"><summary>查看输入的数值深度与父地址</summary>
+      <h3>父链深度</h3><pre id="origDepth"></pre><h3>父地址</h3><pre id="origParent"></pre>
+      <div class="note" id="origNote"></div>
+    </details>
+  </section>
+  <details class="full guide" id="guide">
+    <summary>输入格式、算法和适用范围</summary>
+    <h3>按列输入</h3>
+    <p><code>(0,0,0)(1,1,0)(2,2,1)</code> 的标准式为 <code>(0,0,0)(1,1,1)</code>。输入也可以写成 <code>()(1,1)(2,2,1)</code> 或 <code>0 11 221</code>。矩阵高度取最长一列的长度，最少一行。短列在末尾补零，空括号表示全零列。要保留全零的高行，请在任一列写全。多位整数用括号和逗号，例如 <code>(10,2)</code>。按行输入时每行换行，各数之间留空格。</p>
+    <h3>数值与父地址</h3>
+    <p>首列全零。每列可写一段正整数，之后全为零。第 1 行取左边最近的较小值，更高行沿前一行的父链取第一个较小值。每个正数必须恰比本行父项大 1。例如 <code>()(1)(2,2)</code> 的末列第二行数值是 2，父项数值是 0，输入不合法。</p>
+    <p>父地址从 1 开始，0 表示无父项。例如数值 <code>(0,0,0)(1,1,0)(2,2,1)</code> 对应父地址 <code>(0,0,0)(1,1,0)(2,2,2)</code>。这里只接受能从原版数值读回的父表。任意指定父项的标记版另有定义。</p>
+    <h3>如何读结果</h3>
+    <p>输出是与输入展开树同秩的标准 BM4 矩阵。标准性按能否从同高度对角表真实下降到达来判定。数值与父地址切换同时作用于结果和改写表。结果框可滚动，可拖动选取任意一段文字。选中文字后点复制只复制选区，也可以直接按 Ctrl+C。特别长的压缩结果随滚动加载，可按列号定位。导出文件包含所选表示的全部列。若浏览器未自动下载，点击“保存 .txt”或右键另存为。</p>
+    <p>自动模式对满足条件的两行四份复制族、上升链使用精确公式，按需读取单列。通用改写在宽度上界内执行快速步骤，若下一步将越界，就从原输入重新走稀疏分离。稀疏分离和逐行分离直接走证明中的参考算法，可能慢很多。浏览器保留至多约 35 万个单元格的步骤记录，记录用尽后计算仍会继续。超大矩阵可能耗尽可用内存，可按“停止”中断。</p>
+    <p>这是研究用实现。等秩、终止性和宽度上界有纸面论证，尚未完成形式化验证。若需复核，可切换算法比较结果。</p>
+  </details>
+  <noscript>请在支持 JavaScript 与 Web Worker 的浏览器中打开这个文件。</noscript>
+</main>
+<footer>原版 BM4 · 任意有限行列 · 首列与首行均从 1 编号</footer>
+
+<script id="algorithm">
+"use strict";
+// Ordinary BM4. All internal pointers are absolute, one-based; zero means no parent.
+// The proof for this code uses ordinary-general, ordinary-total and ordinary-sparse.
+const BMS=(()=>{
+  function requireThat(ok,msg="内部校验未通过，请保留原输入以便复查。"){
+    if(!ok)throw new Error(msg);
+  }
+  const fill=(n,x=0)=>Array(n).fill(x);
+  const equal=(a,b)=>a.length===b.length&&a.every((x,r)=>x===b[r]);
+  const identical=(a,b)=>a.length===b.length&&a.every((x,i)=>equal(x,b[i]));
+  function control(c){let j=c.length;while(j&&!c[j-1])--j;return j}
+  function number(s){
+    requireThat(/^\d+$/.test(s),"矩阵只接受非负整数。请检查“"+s.slice(0,24)+"”。");
+    return Number.isSafeInteger(Number(s))?Number(s):BigInt(s);
+  }
+  function parse(text,rows=false){
+    const cleaned=text.replace(/（/g,"(").replace(/）/g,")").replace(/，/g,",").trim();
+    requireThat(cleaned,"请先输入矩阵。");
+    let a;
+    if(rows){
+      const m=cleaned.split(/\r?\n/).filter(x=>x.trim()).map(line=>
+        line.trim().replace(/[ \t]*,[ \t]*/g," ").split(/[ \t]+/).map(number));
+      requireThat(m.every(r=>r.length===m[0].length),"各行列数不一致。按行输入时，请用空格分开每个数。");
+      a=m[0].map((_,i)=>m.map(r=>r[i]));
+    }else{
+      const s=cleaned.replace(/\s*,\s*/g,",").replace(/\(\s+/g,"(").replace(/\s+\)/g,")")
+        .replace(/\)\s*,?\s*\(/g,") (");
+      a=s.split(/\s+/).map(c=>{
+        if(c.startsWith("(")&&c.endsWith(")"))return c.slice(1,-1).split(",").map(x=>number(x||"0"));
+        return (c.includes(",")?c.split(","):Array.from(c)).map(number);
+      });
+      const h=a.reduce((height,c)=>Math.max(height,c.length),1);
+      for(const c of a)while(c.length<h)c.push(0);
+    }
+    return a;
+  }
+  const formatCol=c=>"("+c.join(",")+")";
+  const format=p=>p.map(formatCol).join("");
+  function depths(p){
+    const d=[];
+    for(const c of p)d.push(c.map((y,r)=>y?d[y-1][r]+1:0));
+    return d;
+  }
+  function natural(a){
+    const p=[];
+    for(let i=0;i<a.length;i++){
+      let v=i;
+      p.push(a[i].map((x,j)=>{
+        while(v&&a[v-1][j]>=x)v=j?p[v-1][j-1]:v-1;
+        return v;
+      }));
+    }
+    return p;
+  }
+  function convert(table,mode="numeric"){
+    requireThat(table.length&&table[0].length,"矩阵不能为空。");
+    const h=table[0].length;
+    for(const [i,c] of table.entries()){
+      requireThat(c.length===h&&c.every(y=>(Number.isSafeInteger(y)||typeof y==="bigint")&&y>=0),
+        "请使用等高的非负整数列。");
+      requireThat(i||!c.some(Boolean),"原版 BM4 的首列必须全为 0。");
+      if(mode==="parents"){
+        for(let j=0;j<h;j++)requireThat(c[j]<=i,"第 "+(i+1)+" 列第 "+(j+1)+" 行的父地址必须在 0 到 "+i+" 之间。");
+      }else{
+        const end=control(c);
+        for(let j=0;j<end;j++)requireThat(c[j],"第 "+(i+1)+" 列在 0 之后又出现了正数。正数应集中在一列的开头。");
+      }
+    }
+    if(mode==="parents"){
+      const q=natural(depths(table));
+      for(let i=0;i<q.length;i++)for(let r=0;r<h;r++)
+        requireThat(q[i][r]===table[i][r],"第 "+(i+1)+" 列第 "+(r+1)+" 行的父地址不符合原版最近较小规则。这里只接受原版父表。");
+      return table;
+    }
+    const p=natural(table);
+    const d=depths(p);
+    for(let i=0;i<p.length;i++)for(let r=0;r<h;r++)if(table[i][r]!==d[i][r]){
+      const u=p[i][r],why=u?"第 "+u+" 列的父项值为 "+table[u-1][r]+"，本项应为 "+d[i][r]:"没有父项，本项应为 0";
+      throw new Error("输入不合法。第 "+(i+1)+" 列第 "+(r+1)+" 行填了 "+table[i][r]+"，"+why+"。");
+    }
+    return p;
+  }
+  function ends(p){
+    const end=Array.from({length:p.length+1},(_,i)=>i);
+    for(let i=p.length;i;i--){
+      const u=p[i-1][0];
+      if(end[i]>end[u])end[u]=end[i];
+    }
+    return end;
+  }
+  const translate=(p,old,now)=>p.map(c=>c.map(y=>y>=old?y-old+now:y));
+  // Truncate an actual expansion of G at width n.
+  function unfold(g,n){
+    const x=g.length, c=g[x-1], m=control(c), u=c[m-1], w=x-u;
+    const q=g.slice(0,-1);
+    requireThat(w>0&&m>0);
+    for(let j=1;q.length<n;j++){
+      q.push(c.slice(0,m-1).map(y=>y+(j-1)*w).concat(g[u-1].slice(m-1)));
+      for(let i=u;i<x-1&&q.length<n;i++)q.push(g[i].map(y=>y>=u?y+j*w:y));
+    }
+    return q;
+  }
+  // Common member of two T-chains; return the predecessors on both sides.
+  function merge(p,cur,want){
+    let high=null,low=null;
+    const h=cur.length;
+    for(let j=0;j<h;j++){
+      while(cur[j]!==want[j]){
+        if(cur[j]>want[j]){
+          high=cur.slice(0,j+1).concat(fill(h-j-1));
+          cur=cur.slice(0,j).concat(p[cur[j]-1].slice(j));
+        }else{
+          low=want.slice(0,j+1).concat(fill(h-j-1));
+          want=want.slice(0,j).concat(p[want[j]-1].slice(j));
+        }
+      }
+    }
+    return [high,low];
+  }
+  function locate(p){
+    const n=p.length;
+    if(!n)return null;
+    let state=Array.from({length:n},(_,i)=>fill(p[0].length,i)),gate=null;
+    for(let i=0;i<n;i++){
+      if(equal(state[i],p[i]))continue;
+      const [high,low]=merge(p,state[i],p[i]);
+      if(high)gate=p.slice(0,i).concat([high]);
+      if(low){requireThat(gate);return {x:i+1,c:low,g:gate}}
+      state=unfold(gate,n);
+    }
+    return null;
+  }
+  function separate(p,a,s){
+    let b=p.length;
+    while(b>a&&p[b-1][s-1]!==a)b--;
+    requireThat(b>a);
+    let x=b;
+    while(p[x-1][0]>a)x=p[x-1][0];
+    const l=ends(p)[x],m=control(p[l-1]);
+    const keep=m<s&&p[l-1][m-1]===a?m:0;
+    const q=p.slice(0,a);
+    q.push(fill(s-1,a).concat(p[a-1].slice(s-1)));
+    for(let i=a+1;i<=p.length;i++){
+      q.push(p[i-1].map((y,j)=>y+Number(y>a||(y===a&&(i<l||(i===l&&j+1!==keep))))));
+    }
+    return q;
+  }
+  function preparation(p,sparse){
+    const n=p.length,h=p[0].length,levels=fill(n,2);
+    for(const c of p)c.forEach((u,r)=>{if(u)levels[u-1]=Math.max(levels[u-1],r+1)});
+    const risks=Array.from({length:n},()=>new Set());
+    if(sparse){
+      for(const c of p)for(let j=2;j<h;j++){
+        for(let i=c[j-2];i>c[j-1];i=p[i-1][j-2])
+          if(levels[i-1]>j&&p[i-1][j-1]===c[j-1])risks[i-1].add(j);
+      }
+    }
+    const list=[];
+    for(let a=n-1;a>0;a--){
+      for(let j=levels[a-1]-1;j>=2;j--)if(!sparse||risks[a-1].has(j))list.push([a,j+1]);
+    }
+    return list;
+  }
+  function external(p,x,c,a){
+    if(c[control(c)-1]>=a)return c;
+    const end=c.findIndex(y=>y<a);
+    let u=p[x-1];
+    for(let j=0;j<=end;j++){
+      while(u[j]>=(j===end?a:c[j]+1))u=u.slice(0,j).concat(p[u[j]-1].slice(j));
+      requireThat(j===end||u[j]===c[j]);
+    }
+    return u;
+  }
+  function step(p,fixed=false){
+    const hit=locate(p);
+    if(!hit)return null;
+    const {x,c,g}=hit,gate=g[g.length-1],s=control(gate),a=gate[s-1];
+    const w=g.length-a;
+    let v=x-(x-a)%w;
+    if(v===x&&control(c)===s)v-=w;
+    requireThat(v>a&&(v<x||control(c)>s));
+    const info={x,a,s,v,c,w,gate,phase:fixed?"fixed":"fast"};
+    if(s===1){
+      const q=p.slice(0,a-1).concat(translate(p.slice(v-1),v,a));
+      return {q,info:{...info,kind:"sibling",first:v,front:a-1}};
+    }
+    let b=x;
+    while(p[b-1][0]>a)b=p[b-1][0];
+    requireThat(p[b-1][0]===a&&b<=v);
+    const X=p[x-1],Z=fixed&&v<x?external(p,x,c,a):X,j=control(Z);
+    let last=Z,cap=0,seam=false,q;
+    if(v===x){
+      q=p.slice(0,a-1).concat([p[a-1].slice(0,s).concat(X.slice(s))]);
+    }else{
+      requireThat(last[0]>=v);
+      cap=last.findIndex(y=>y>=a&&y<v)+1;
+      if(cap){
+        requireThat(cap>=2&&cap<s);
+        seam=cap<j||last[cap-1]!==a;
+        last=last.slice(0,cap-1).concat([a],fill(c.length-cap));
+      }else if(last[j-1]===v&&j<s)seam=true;
+      q=p.slice(0,a+x-v-1).concat([last.map(y=>y>=v?y-v+a:y)]);
+    }
+    requireThat(!fixed||!seam);
+    const front=q.length;
+    let active=!equal(Z,X)||seam||(x<p.length&&p[x][0]>=b);
+    let first=active?b:x+1;
+    const guard=p.slice(first-1).some(t=>t.indexOf(a,s)!==-1);
+    const kind=v===x?"head":identical(q,g)?"unroll":cap?"cap":seam?"return":"body";
+    if(guard){
+      requireThat(!fixed);
+      active=true;
+      first=a+1;
+      q=q.concat(translate(separate(p,a,s+1).slice(a),a+1,front+1));
+    }else q=q.concat(translate(p.slice(first-1),first,front+1));
+    return {q,info:{...info,kind,active,guard,seam,cap,front,b,first}};
+  }
+  // Two-row exponential family. The original numerical input is read back
+  // from its ordinary parent table. A adds 4 columns, RA adds 6.
+  function twoSource(levels,base,outer){
+    const p=[[0,0]],close=[];
+    for(let j=0;j<levels;j++){
+      if(j||!outer)p.push([p.length,p.length],[p.length+1,0]);
+      for(let k=0;k<3;k++)p.push([p.length,0]);
+      close.push([p.length,0]);
+    }
+    const u=p.length;
+    for(let j=1;j<base;j++)p.push([u,u]);
+    return p.concat(close.reverse());
+  }
+  function twoExample(large=false){
+    return depths(large?twoSource(20,2,false):twoSource(3,4,true));
+  }
+  function twoFormula(p){
+    if(p[0].length!==2||p.length<6)return null;
+    const outer=p[1][1]===0;
+    for(const base of [2,4]){
+      const levels=(p.length-base+(outer?2:0))/6;
+      if(!Number.isInteger(levels)||levels<1||!identical(p,twoSource(levels,base,outer)))continue;
+      return {two:true,levels,base,outer,width:BigInt(base+1)*(4n**BigInt(levels))-(outer?3n:1n)};
+    }
+    return null;
+  }
+  function twoColumn(c,i,parents){
+    let start=1n,parent=0n,d=0,w=c.width;
+    const low=(u,x)=>parents?[u,0n]:[x,0];
+    const high=(u,x)=>parents?[u,u]:[x,1];
+    for(let j=0;j<c.levels;j++){
+      if(j||!c.outer){
+        if(i===start)return low(parent,d);
+        if(i===start+1n)return high(start,d+1);
+        parent=start+1n;start+=2n;d+=2;w-=2n;
+      }
+      const b=(w-1n)/4n,block=(i-start)/b;
+      if(block>0n)parent=start+(block-1n)*b;
+      if(block===4n)return low(parent,d+4);
+      start+=block*b;d+=Number(block);w=b;
+    }
+    return i===start?low(parent,d):high(start,d+1);
+  }
+  // A rising chain has a compressed normal form. Widths and addresses can be
+  // larger than Number.MAX_SAFE_INTEGER, even when the input fits in one page.
+  function chain(p){
+    const t=p.length-2;
+    if(t<1||p[0].some(Boolean)||p[t+1][0]!==t+1)return null;
+    const h=p[0].length,ds=[0],counts=fill(t+1),size=fill(t+1,0n);
+    for(let j=1;j<=t;j++){
+      const d=control(p[j]);
+      if(d<=ds[j-1]||!p[j].every((u,r)=>u===(r<d?j:0)))return null;
+      ds.push(d);
+    }
+    const last=p[t+1];
+    if(control(last)>ds[1])return null;
+    for(const y of last)if(y)counts[y-1]++;
+    const split=fill(t+1,false);
+    let total=0;
+    for(let j=1;j<t;j++){
+      total+=counts[j-1];
+      split[j]=!!((!total&&counts[j])||(total>=2&&counts[j-1]));
+    }
+    size[t]=3n;
+    for(let j=t-1;j>0;j--)size[j]=size[j+1]*(split[j]?2n:1n);
+    return {h,t,counts,ds,size,split,width:size[1]};
+  }
+  function column(C,i,parents=false){
+    requireThat(i>=1n&&i<=C.width,"该列超出标准式范围。");
+    if(C.two)return twoColumn(C,i,parents);
+    const {h,t,counts,ds,split,size}=C;
+    const zero=parents?0n:0;
+    if(i===1n)return fill(h,zero);
+    let a=1n,tail=fill(counts[0],1n);
+    const active=new Map([[1n,fill(h)]]);
+    function head(j){
+      return parents?fill(ds[j],a).concat(fill(h-ds[j],0n)):
+        active.get(a).map((x,r)=>r<ds[j]?x+1:0);
+    }
+    for(let j=1;j<t;j++){
+      if(!split[j]){tail=fill(counts[j],a).concat(tail);continue}
+      const v=a+size[j+1];
+      if(i===v)return head(j);
+      if(i<v)tail=fill(counts[j]+Number(!!tail.length),a);
+      else{
+        if(!parents)active.set(v,head(j));
+        a=v;tail=fill(counts[j],a).concat(tail);
+      }
+    }
+    if(i===a+1n)return head(t);
+    requireThat(i===a+2n);
+    let x=fill(counts[t],a+1n).concat(tail);
+    if(!parents){
+      active.set(a+1n,head(t));
+      x=x.map((y,r)=>1+active.get(y)[r]);
+    }
+    return x.concat(fill(h-x.length,zero));
+  }
+  function example(n=20){
+    const t=n-2,h=2*t-1,p=[fill(h)];
+    requireThat(t>=2);
+    for(let j=1;j<=t;j++)p.push(fill(t+j-1,j).concat(fill(t-j)));
+    const x=[t+1];
+    for(let i=t-1;i>=3;i--)x.push(i);
+    x.push(2);
+    if(t>=3)x.push(2);
+    p.push(x.concat(fill(h-x.length)));
+    return depths(p);
+  }
+  function run(original,method="auto",record=()=>{},tick=()=>{}){
+    const h=original[0].length,n=original.length;
+    if(method==="auto"){
+      const formula=twoFormula(original)||chain(original);
+      if(formula)return {formula,width:formula.width,standard:!locate(original),steps:0,method:formula.two?"two":"chain"};
+    }
+    let p=original,steps=0,prepared=false;
+    const accept=(q,info)=>{
+      steps++;record(p,q,info,steps);p=q;
+      if((steps&31)===0)tick(steps,p.length);
+    };
+    const done=()=>{
+      requireThat(identical(natural(depths(p)),p));
+      return {p,d:depths(p),width:BigInt(p.length),standard:steps===0,steps,method:prepared?(method==="reference"?"reference":"sparse"):"general"};
+    };
+    if(method!=="sparse"&&method!=="reference"){
+      // Fixed height, bounded width, strictly increasing lexicographic order.
+      // JS arrays have fewer than 2^32 entries, so exponents above 32 need no allocation.
+      const exponent=Math.min(n*(n-1)/2,(n-1)*Math.max(1,h-1));
+      const maxWidth=2**Math.min(32,exponent);
+      for(;;){
+        const z=step(p,false);
+        if(!z)return done();
+        if(z.q.length>maxWidth){
+          if(p!==original)accept(original,{kind:"restart",phase:"prepare"});
+          break;
+        }
+        accept(z.q,z.info);
+      }
+    }
+    if(!locate(p))return done();
+    prepared=true;
+    for(const [a,s] of preparation(p,method!=="reference")){
+      accept(separate(p,a,s),{kind:"split",phase:"prepare",a,s,front:a+1});
+    }
+    for(;;){
+      const z=step(p,true);
+      if(!z)return done();
+      accept(z.q,z.info);
+    }
+  }
+  function page(result,start,count,parents=false){
+    const width=result.width;
+    requireThat(start>0n&&start<=width,"请输入 1 到 "+width+" 之间的列号。");
+    if(result.formula){
+      const part=[];
+      for(let i=start;i<=width&&part.length<count;i++)part.push(column(result.formula,i,parents));
+      return part;
+    }
+    const i=Number(start)-1;
+    return (parents?result.p:result.d).slice(i,i+count);
+  }
+  return {parse,convert,format,formatCol,natural,depths,locate,step,chain,column,example,twoExample,run,page,identical};
+})();
+
+</script>
+<script id="interface">
+"use strict";
+function workerThread(){
+  let result=null,history=[];
+  let next=0;
+  function progress(steps,width){
+    if(performance.now()>=next){
+      next=performance.now()+200;
+      postMessage({type:"progress",steps,width});
+    }
+  }
+  self.onmessage=({data})=>{
+    try{
+      switch(data.type){
+        case "run":{
+          const raw=BMS.parse(data.text,data.rows);
+          const p=BMS.convert(raw,data.mode);
+          const h=p[0].length;
+          result=null;history=[];
+          let space=350000;
+          const record=(before,after,info,step)=>{
+            const cost=(before.length+after.length+2)*h;
+            if(cost<=space){history.push({before,after,info,step});space-=cost}
+            else space=-1;
+          };
+          result=BMS.run(p,data.method,record,progress);
+          const {width,standard,method,steps,formula}=result;
+          const head=p.slice(0,Math.max(1,Math.floor(10000/h)));
+          postMessage({type:"done",width,standard,method,steps,formula,h,n:p.length,
+            stored:history.length,head,mode:data.mode});
+          break;
+        }
+        case "text":{
+          const {parents,action}=data;
+          const h=result.formula?(result.formula.two?2:result.formula.h):result.p[0].length;
+          const width=result.width;
+          const digits=String(width).length;
+          // An ordinary-sized answer is a single, continuous, selectable string.
+          // Only enormous outputs use incremental loading in the same textarea.
+          const lazy=width*BigInt(1+h*(digits+1))>33554432n;
+          const span=BigInt(Math.min(8192,Math.max(1,Math.floor(32768/h))));
+          let start=BigInt(data.start);
+          if(start<1n||start>width)throw new Error("列号超出范围。");
+          let end=width;
+          if(lazy){
+            if(action==="before"){
+              end=start;
+              start=end>span?end-span+1n:1n;
+            }else if(start+span-1n<width)end=start+span-1n;
+          }else start=1n;
+          const chunks=[];
+          for(let i=start;i<=end;i+=512n){
+            const n=end-i+1n<512n?Number(end-i+1n):512;
+            chunks.push(BMS.format(BMS.page(result,i,n,parents)));
+          }
+          postMessage({type:"text",text:chunks.join(""),start,end,lazy,parents,action});
+          break;
+        }
+        case "trace":{
+          const entry=history[data.i];
+          if(!entry)throw new Error("超出了已记录的改写范围。");
+          const {info,step}=entry;
+          const before=data.parents?entry.before:BMS.depths(entry.before);
+          const after=data.parents?entry.after:BMS.depths(entry.after);
+          postMessage({type:"trace",step,before,after,info,parents:data.parents});
+          break;
+        }
+        case "save":{
+          const chunks=[];
+          const n=result.width;
+          let last=0;
+          for(let i=1n;i<=n;i+=512n){
+            const block=BMS.page(result,i,512,data.parents);
+            chunks.push(BMS.format(block));
+            if(performance.now()>last+250){
+              last=performance.now();
+              postMessage({type:"exporting",i:i+BigInt(block.length)-1n});
+            }
+          }
+          postMessage({type:"file",blob:new Blob(chunks,{type:"text/plain;charset=utf-8"}),parents:data.parents});
+          break;
+        }
+      }
+    }catch(e){postMessage({type:"error",where:data.type,message:e.message||String(e)})}
+  };
+}
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const show=(id,on=true)=>{$(id).hidden=!on};
+  const put=(id,t)=>{$(id).textContent=t};
+  const add=(tag,t,k="")=>{const e=document.createElement(tag);e.textContent=t;e.className=k;return e};
+  const pretty=x=>BigInt(x).toLocaleString("en-US");
+  const later=f=>requestAnimationFrame(f);
+  const code=$("algorithm").textContent+"\n("+workerThread.toString()+")()";
+  const workerURL=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+  let worker=null,summary=null,parents=false,busy=false,stage=1,saving=false;
+  const box=$("textout");
+  let lo=1n,hi=0n,lazy=false,loading=false,dragging=false,lastScroll=0;
+  function grid(id,table,start=1n,marks=()=>["",""],title="",focus=0){
+    const node=$(id),t=document.createElement("table");
+    t.setAttribute("aria-label",title);
+    const row=t.createTHead().insertRow();
+    row.append(add("th","行"));
+    let focusCell=null;
+    const cs=table.map((_,i)=>{
+      const n=start+BigInt(i),[cls,label]=marks(Number(n));
+      const th=add("th",n,cls);th.scope="col";
+      if(label)th.append(add("span",label,"mark"));
+      if(n===BigInt(focus))focusCell=th;
+      row.append(th);return cls;
+    });
+    const body=t.createTBody();
+    for(let j=0;j<table[0].length;j++){
+      const line=body.insertRow(),h=add("th",j+1);
+      h.scope="row";line.append(h);
+      table.forEach((c,i)=>line.append(add("td",c[j],cs[i]||(!c[j]?"zero":""))));
+    }
+    node.replaceChildren(t);node.scrollLeft=0;node.scrollTop=0;
+    if(focusCell)later(()=>{
+      const delta=focusCell.getBoundingClientRect().right-node.getBoundingClientRect().right;
+      if(delta>0)node.scrollLeft+=delta+25;
+    });
+  }
+  function setBusy(b){
+    busy=b;show("stop",b);show("shortcut",!b);
+    for(const id of ["run","method","layout","mode","source","save"])$(id).disabled=b;
+    for(const btn of document.querySelectorAll("[data-example]"))btn.disabled=b;
+    if(b){$("parents").disabled=true;$("numeric").disabled=true}
+    else{$("parents").disabled=false;$("numeric").disabled=false}
+  }
+  function status(message){
+    show("status",!!message);put("status",message);
+  }
+  function error(msg){
+    setBusy(false);saving=false;
+    show("error");put("error",msg);status("");
+  }
+  function clearDownload(){
+    const link=$("download");
+    if(link.hasAttribute("href"))URL.revokeObjectURL(link.href);
+    link.removeAttribute("href");show("download",false);
+  }
+  function reset(msg){
+    if(worker)worker.terminate();
+    clearDownload();
+    worker=null;summary=null;stage=1;saving=false;
+    lo=1n;hi=0n;lazy=loading=dragging=false;box.value="";
+    setBusy(false);status(msg);
+    for(const id of ["analysis","error","tools","answer","movement","historyNote","formula"])show(id,false);
+    put("feedback","");
+    $("inputReadout").open=false;
+  }
+  function readout(){
+    const {head,n}=summary;
+    put("origDepth",BMS.format(BMS.depths(head)));
+    put("origParent",BMS.format(head));
+    put("origNote",n>head.length?"这里只列出输入的前 "+head.length+" 列。":"");
+  }
+  function requestText(start=1n,action="open"){
+    if(!summary||saving)return;
+    if(start<1n||start>summary.width){put("feedback","请输入 1 到 "+summary.width+" 之间的列号。");return}
+    loading=true;put("feedback","");
+    if(action==="open")$("start").value=String(start);
+    worker.postMessage({type:"text",start,action,parents});
+  }
+  function updateCopy(){
+    const partial=summary&&(lo!==1n||hi!==summary.width);
+    put("copyLabel",box.selectionEnd>box.selectionStart?"复制选中部分":partial?"复制已加载内容":"复制标准式");
+  }
+  function renderText(m){
+    if(m.parents!==parents)return;
+    const oldTop=box.scrollTop,oldHeight=box.scrollHeight;
+    let a=box.selectionStart,b=box.selectionEnd,dir=box.selectionDirection;
+    lazy=m.lazy;
+    if(m.action==="before"||m.action==="after"){
+      if(dragging||a!==b){loading=false;return}
+      const before=m.action==="before";
+      if(before){lo=m.start;a+=m.text.length}
+      else hi=m.end;
+      box.value=before?m.text+box.value:box.value+m.text;
+      box.setSelectionRange(a,a,dir);
+      box.scrollTop=oldTop+(before?box.scrollHeight-oldHeight:0);
+    }else{
+      lo=m.start;hi=m.end;box.value=m.text;
+      box.setSelectionRange(0,0);box.scrollTop=0;
+    }
+    lastScroll=box.scrollTop;loading=false;
+    show("locateOutput",lazy);
+    if(lazy)put("extent","随滚动加载 · 已读第 "+pretty(lo)+"–"+pretty(hi)+" 列");
+    updateCopy();show("tools");show("answer");status("");
+  }
+  function extend(direction=0){
+    if(!summary||!lazy||loading||saving||dragging||box.selectionStart!==box.selectionEnd)return;
+    if(direction<=0&&box.scrollTop<36&&lo>1n)requestText(lo-1n,"before");
+    else if(direction>=0&&box.scrollHeight-box.clientHeight-box.scrollTop<40&&hi<summary.width)
+      requestText(hi+1n,"after");
+  }
+  box.addEventListener("scroll",()=>{
+    const direction=Math.sign(box.scrollTop-lastScroll);lastScroll=box.scrollTop;
+    if(direction)extend(direction);
+  });
+  box.addEventListener("wheel",e=>extend(Math.sign(e.deltaY)),{passive:true});
+  box.addEventListener("pointerdown",()=>{dragging=true});
+  window.addEventListener("pointerup",()=>{dragging=false;updateCopy()});
+  window.addEventListener("pointercancel",()=>{dragging=false});
+  for(const name of ["select","selectionchange","keyup","click"])box.addEventListener(name,updateCopy);
+  function requestTrace(i){
+    if(!summary||!summary.stored||saving)return;
+    stage=Math.min(summary.stored,Math.max(1,i));
+    $("slider").value=stage;
+    $("prev").disabled=stage===1;
+    $("next").disabled=stage===summary.stored;
+    put("stepText",stage+" / "+summary.stored);
+    worker.postMessage({type:"trace",i:stage-1,parents});
+  }
+  const opName={sibling:"删除被吸收的兄弟树",head:"提升块首",unroll:"回卷完整块",cap:"截断跨块父地址",return:"沿接缝返回",body:"投影块内后代",split:"分离高行父地址",restart:"从原输入进入参考算法"};
+  function trace(m){
+    if(m.parents!==parents||m.step!==stage)return;
+    const {info:z,before,after}=m,{a,v,x,s,front}=z;
+    show("movement");
+    const phase={fast:"快速",fixed:"参考",prepare:"预处理"}[z.phase];
+    put("traceTitle","第 "+m.step+" 步 · "+opName[z.kind]);
+    let line="";
+    if(z.kind==="restart"){
+      line="下一步会超过宽度上界，恢复原始父表，改走稀疏分离。";
+    }else if(z.kind==="split"){
+      line="在第 "+a+" 列后插入一个副本，将第 "+s+" 行及以上的相关引用移到副本上。";
+    }else{
+      line="第 "+x+" 列首次失配。";
+      if(z.kind==="sibling")line+="后面的树吸收前面的树，删去第 "+a+" 至 "+(v-1)+" 列。";
+      else{
+        if(v===x)line+="保留第 "+a+" 列前 "+s+" 行的父地址，接入第 "+x+" 列的更高行父地址。";
+        else line+="将第 "+v+" 列映到第 "+a+" 列，重新编号它到第 "+x+" 列的后代。";
+        if(z.cap)line+="第 "+z.cap+" 行的父地址截到 "+a+"，更高行清零。";
+        if(z.guard)line+="为保留更高行的引用，在第 "+a+" 列处分离出一个副本。";
+        else if(z.active)line+="保留从原第 "+z.first+" 列开始的子树和后文。";
+      }
+    }
+    put("explanation",line);
+    put("oldTitle","改写前 · "+before.length+" 列");
+    put("newTitle","改写后 · "+after.length+" 列");
+    grid("oldTable",before,1n,i=>i===a?["anchor","a"]:i===x?["witness",x===v?"v,x":"x"]:i===v?["witness","v"]:["",""],"改写前",x||a);
+    grid("newTable",after,1n,i=>i>=a&&i<=Math.max(a,front)+Number(!!z.guard)?["raised",""]:["",""],"改写后",a?Math.max(a,front):0);
+    const code=a?[phase,"控制行 s = "+s,"起点 a = "+a]:[phase];
+    if(x)code.push("块宽 "+z.w,"临界列 "+BMS.formatCol(z.c),"生成末列 "+BMS.formatCol(z.gate),"后二者为父地址");
+    put("traceCode",code.join("　·　"));
+  }
+  function showFormula(){
+    const c=summary.formula;
+    const dest=$("formula");
+    show("formula");dest.replaceChildren();
+    if(c.two){
+      const counts=[c.base];
+      for(let j=0;j<Math.min(6,c.levels);j++){
+        counts.push(4*counts[j]+(j===c.levels-1&&c.outer?1:3));
+      }
+      const widths=counts.join(" → ")+(c.levels>6?" → … → "+pretty(c.width):"");
+      dest.append(add("h3","标准式列数　"+widths));
+      dest.append(add("p","固定两行。每加一整层，输入增加 6 列，标准式由 b 列变为 4b + 3 列。"+
+        (c.outer?"最外层只增加 4 列，标准式变为 4b + 1 列。":"")));
+      if(c.width>317n)dest.append(add("p","超长结果可直接定位到任意列，无需展开全部副本。","note"));
+      if(c.width<=317n){
+        const direct=add("button","用通用改写复算","quiet");
+        direct.onclick=()=>{$("method").value="general";run()};
+        const large=add("button","试算两行 122 列","quiet");
+        large.onclick=()=>{
+          $("layout").value="cols";$("mode").value="numeric";$("method").value="auto";
+          $("source").value=BMS.format(BMS.twoExample(true));syntax();run();
+        };
+        const controls=add("div","","group");
+        controls.append(direct,large);dest.append(controls);
+      }
+      return;
+    }
+    const splits=c.split.flatMap((s,i)=>s?[i]:[]);
+    dest.append(add("p","这组输入是上升链。末端有 3 列，每遇到一次分裂，标准式的列数就翻倍。"));
+    dest.append(add("h3","3 × 2^"+splits.length+" = "+pretty(c.width)+" 列","numbers"));
+    dest.append(add("p",splits.length?"发生分裂的层号为 "+splits.join("、")+"。":"各层都没有分裂。","note"));
+    dest.append(add("p","超长标准式可按列号定位，无需先生成前面的所有列。","note"));
+    if(c.width<=128n){
+      const btn=add("button","用通用改写复算","quiet");
+      btn.onclick=()=>{$("method").value="general";run()};
+      dest.append(btn);
+    }
+  }
+  function completed(m){
+    summary=m;setBusy(false);show("analysis");
+    put("beforeSize",m.h+" 行 · "+pretty(m.n)+" 列");
+    put("width",pretty(m.width)+" 列");
+    put("verdict",m.standard?"输入已标准":"已标准化");
+    const name={general:"通用改写",reference:"逐行分离",sparse:"稀疏分离",chain:"上升链公式",two:"两行四份复制"}[m.method];
+    put("algorithmLabel",(parents?"父地址":"原版数值")+" · "+name+(m.formula?"":" · "+pretty(m.steps)+" 步"));
+    readout();requestText();show("nav",m.stored>0);
+    put("historyTitle",m.formula?(m.formula.two?"两行指数增长":"列数与分裂层"):"改写过程");
+    if(m.formula)showFormula();
+    else if(m.stored){
+      $("slider").max=m.stored;requestTrace(1);
+    }
+    if(!m.formula&&(!m.steps||m.stored<m.steps)){
+      show("historyNote");
+      put("historyNote",!m.steps?"已通过标准性检查，无需进一步改写。":
+        "共 "+pretty(m.steps)+" 步，保留前 "+pretty(m.stored)+" 步供查看，标准式为完整计算结果。");
+    }
+  }
+  function receive(e){
+    const m=e.data;
+    switch(m.type){
+      case "done":completed(m);break;
+      case "text":renderText(m);break;
+      case "trace":trace(m);break;
+      case "progress":status("已改写 "+pretty(m.steps)+" 步，当前 "+pretty(m.width)+" 列…");break;
+      case "exporting":put("feedback","已整理 "+pretty(m.i)+" 列…");break;
+      case "file":{
+        clearDownload();
+        const link=$("download");
+        link.href=URL.createObjectURL(m.blob);
+        link.download=m.parents?"bm4-parents.txt":"bm4-normal.txt";
+        show("download");
+        saving=false;setBusy(false);put("feedback","全文已生成");
+        link.click();break;
+      }
+      case "error":error(m.message);break;
+    }
+  }
+  function run(){
+    if(busy)return;
+    reset("正在检查输入并计算标准式…");
+    setBusy(true);
+    try{
+      worker=new Worker(workerURL);
+      worker.onmessage=receive;
+      worker.onerror=()=>error("计算进程中断。请使用支持本地 Web Worker 的新版浏览器，并检查可用内存。");
+      worker.postMessage({type:"run",text:$("source").value,rows:$("layout").value==="rows",mode:$("mode").value,method:$("method").value});
+    }catch(e){error(e.message)}
+  }
+  function display(asParents){
+    if(busy)return;
+    if(parents!==asParents)clearDownload();
+    parents=asParents;
+    $("numeric").setAttribute("aria-pressed",String(!parents));
+    $("parents").setAttribute("aria-pressed",String(parents));
+    if(summary){
+      put("algorithmLabel",$("algorithmLabel").textContent.replace(/^(原版数值|父地址)/,parents?"父地址":"原版数值"));
+      requestText(lazy?lo:1n);requestTrace(stage);
+    }
+  }
+  function syntax(){
+    put("syntax",$("layout").value==="rows"?"每行换行，各数之间留空格。":"列尾的 0 可省略。()(1)(2,1) 与 00 10 21 等价。");
+  }
+  function change(){
+    if(!busy)reset("输入或设置已改变，点击“标准化”重新计算。");
+    syntax();
+  }
+  function jump(){
+    const s=$("start").value.trim().replace(/[,，]/g,"");
+    if(!/^\d+$/.test(s)){put("feedback","请输入正整数列号。");return}
+    if(!loading)requestText(BigInt(s));
+  }
+  $("run").onclick=run;
+  $("stop").onclick=()=>reset(saving?"已停止导出，重新计算后可查看结果。":"已停止计算，没有把中间表当作标准式。");
+  $("source").oninput=change;
+  $("source").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
+  $("mode").onchange=change;
+  $("method").onchange=change;
+  $("layout").onchange=()=>{
+    const rows=$("layout").value==="rows";
+    try{
+      const a=BMS.parse($("source").value,!rows);
+      $("source").value=rows?a[0].map((_,i)=>a.map(c=>c[i]).join(" ")).join("\n"):BMS.format(a);
+      syntax();show("error",false);
+    }catch(_){change()}
+  };
+  for(const b of document.querySelectorAll("[data-example]")){
+    b.onclick=()=>{
+      const key=b.dataset.example;
+      const examples={two:"(0,0)(0,0)(1,1)(2,2)(3,3)(4,4)",short:"()(1)(2,1)",three:"(0,0,0)(1,1,0)(2,2,0)(3,3,1)(4,4,1)(5,2,1)(6,2,0)"};
+      $("source").value=key==="twoPower"?BMS.format(BMS.twoExample()):examples[key];
+      $("source").scrollTop=0;
+      $("layout").value="cols";$("mode").value="numeric";
+      $("method").value="auto";syntax();run();
+    };
+  }
+  $("go").onclick=jump;
+  $("start").onkeydown=e=>{if(e.key==="Enter")jump()};
+  $("numeric").onclick=()=>display(false);
+  $("parents").onclick=()=>display(true);
+  $("prev").onclick=()=>requestTrace(stage-1);
+  $("next").onclick=()=>requestTrace(stage+1);
+  $("slider").oninput=e=>requestTrace(Number(e.target.value));
+  $("copy").onclick=async()=>{
+    const a=box.selectionStart,b=box.selectionEnd,part=b>a;
+    const t=part?box.value.slice(a,b):box.value;
+    try{await navigator.clipboard.writeText(t);put("feedback","已复制")}
+    catch(_){
+      const top=box.scrollTop;
+      box.focus({preventScroll:true});
+      if(!part)box.setSelectionRange(0,box.value.length);
+      try{if(!document.execCommand("copy"))throw 0;put("feedback","已复制")}
+      catch(_){put("feedback","请选取需要的文字后按 Ctrl + C")}
+      if(!part)box.setSelectionRange(a,b);
+      box.scrollTop=top;
+    }
+  };
+  $("save").onclick=()=>{
+    if(!summary||busy)return;
+    if(summary.width*BigInt(summary.h)>10000000n&&!confirm("全文含 "+pretty(summary.width*BigInt(summary.h))+" 个数，导出需要时间与内存。继续生成文件吗？"))return;
+    saving=true;setBusy(true);put("feedback","正在生成全文…");
+    worker.postMessage({type:"save",parents});
+  };
+  $("help").onclick=()=>{$("guide").open=true};
+  if(location.hash==="#guide")$("guide").open=true;
+  run();
+})();
+</script>
+</body>
+</html>

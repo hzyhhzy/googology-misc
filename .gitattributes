@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+# Preserve the exact bytes of the offline page and the checksummed Lean bundle.
+/bms-levels/index.html -text !eol
+/bms-levels/lean/** -text !eol
+/bms-levels/lean/1Y-Apache-2.0.txt whitespace=cr-at-eol
