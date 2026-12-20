@@ -31,7 +31,7 @@
 
 ## 两行也能指数增长
 
-点“两行指数 · 20 → 317”。该例从 4 列开始，加两整层再加一个简化的最外层。
+在[两行四份复制族](lean/two/README.zh-CN.md)中，每加一整层，输入增加 6 列，标准式的列数从 `w` 变为 `4w + 3`。最外层还可以在两边各省去 2 列。点“两行指数 · 20 → 317”可以看到下面的例子。
 
 | 阶段 | 输入列数 | 标准式列数 |
 | --- | ---: | ---: |
@@ -40,7 +40,7 @@
 | 第二整层 | 16 | 4 × 19 + 3 = 79 |
 | 最外层 | 20 | 4 × 79 + 1 = 317 |
 
-点“用通用改写复算”可以核对这 317 列。另一个“试算两行 122 列”示例从 2 列开始加 20 整层，公式给出 `3 × 4²⁰ − 1 = 3,298,534,883,327` 列。可直接输入列号定位，避免导出全文。
+点“用通用改写复算”可以核对这 317 列。另一个“试算两行 122 列”示例从 2 列开始加 20 整层，公式给出 `3 × 4²⁰ − 1 = 3,298,534,883,327` 列。输入列号 `3298534883327` 定位到末列，切换显示方式可以看到数值 `(6,0)` 和父地址 `(2473901162496,0)`，无需展开前面的列。
 
 ## Lean 4 已证明哪些结论
 
@@ -52,9 +52,12 @@ $$
 2^{\min\left(\binom{n}{2},\,(n-1)\max(1,h-1)\right)}.
 $$
 
-对于[上升链](lean/extensions/README.zh-CN.md)，[补充定理](lean/extensions/RiseVerified.lean)还证明了压缩公式的精确列数和按列查询的正确性。若链上有 `f` 次分裂，标准式恰有 `3 × 2^f` 列。每个有效位置的父地址和层级值都与通用算法一致，无需先展开前面的列。对每个 `n ≥ 4`，都存在一个 `2n−5` 行、`n` 列的例子，标准式有 `3 × 2^(n−3)` 列。
+两项补充证明给出了压缩公式的精确列数，还证明每个有效位置的父地址和层级值与通用算法一致。
 
-**验证边界**。网页保留了早期的“尚未完成形式化验证”提示。[通用证明说明](lean/README.zh-CN.md)中的 `ordinary-bms.html` 对应这里的 `index.html`。Lean 证明覆盖通用换算算法及其终止性，另有上述上升链扩展。网页的两行四份复制公式、JavaScript 与 Lean 实现对所有输入的等价性、文本解析及浏览器交互仍在证明范围外。超大输入可能耗尽时间或内存。
+- **[固定两行](lean/two/TowerVerified.lean)**。从任意宽度 `b ≥ 2` 的底块开始，加 `L ≥ 1` 个完整层，输入有 `b + 6L` 列，标准式有 `(b + 1) × 4^L − 1` 列。若简化最外层，两者各减 2 列。即使固定 `b = 2` 并只加完整层，输出长度也随输入长度呈指数增长。[识别器](lean/two/TowerRead.lean)对应网页选取的 `b = 2` 和 `b = 4` 两种情形。
+- **[上升链](lean/extensions/README.zh-CN.md)**。若链上有 `f` 次分裂，标准式恰有 `3 × 2^f` 列。[上升链定理](lean/extensions/RiseVerified.lean)还给出一族例子，对每个 `n ≥ 4`，输入为 `2n−5` 行、`n` 列，标准式有 `3 × 2^(n−3)` 列。
+
+**验证边界**。网页保留了早期的“尚未完成形式化验证”提示。[通用证明说明](lean/README.zh-CN.md)中的 `ordinary-bms.html` 对应这里的 `index.html`。Lean 已证明通用算法的正确性和终止性，以及上述两类压缩公式与按列查询的正确性。JavaScript 与 Lean 实现对所有输入的等价性、文本解析及浏览器交互仍在证明范围外。超大输入可能耗尽时间或内存。
 
 ## 复核步骤
 
@@ -64,6 +67,7 @@ $$
 cd bms-levels/lean
 python verify.py --setup
 python extensions/verify_extensions.py
+python two/verify_two.py --page ../index.html
 cd ..
 python tests/compare.py
 ```
@@ -72,10 +76,11 @@ python tests/compare.py
 | --- | --- |
 | [通用证明](lean/verify.py) | 从源码编译 175 个 BM 模块和 13 个共享模块，运行 [13 个实例](lean/BMExamples.lean)，检查 [23 项公理依赖](lean/BMAudit.lean)。 |
 | [上升链扩展](lean/extensions/verify_extensions.py) | 编译 26 个模块，运行 [32 个小例和一次 100 列输入的末列查询](lean/extensions/RiseTests.lean)，检查 4 项公理依赖。 |
+| [两行扩展](lean/two/verify_two.py) | 编译 21 个模块，运行 [18 个小例和一次 122 列输入的末列查询](lean/two/TowerTests.lean)，检查 4 项公理依赖。带 `--page` 时还会对照 [28 组输入的 7,724 个列位置](lean/two/CheckTwo.lean)，逐列核对网页与 Lean 的父地址和层级值。 |
 | [网页交叉测试](tests/README.zh-CN.md) | 用 Node.js 运行网页内的算法，与 Lean 的 `BM.Table.columns` 比较 139 次，逐项核对拒绝结果或完整输出，含两种压缩公式的小例。 |
 
-已有依赖时可去掉 `--setup`，内存受限时可给 `verify.py` 加 `--jobs 1`。后两步使用第一步生成的 `lean/.build/lean`。两个证明脚本只允许 `propext`、`Classical.choice`、`Quot.sound` 这三项公理依赖。共享模块可能报告已有的弃用或代码风格警告。交叉测试仅覆盖所选样例。
+已有依赖时可去掉 `--setup`，内存受限时可给 `verify.py` 加 `--jobs 1`。后三步使用第一步生成的 `lean/.build/lean`。三个证明脚本只允许 `propext`、`Classical.choice`、`Quot.sound` 这三项公理依赖。共享模块可能报告已有的弃用或代码风格警告。交叉测试仅覆盖所选样例。两个网页测试都会执行 HTML 中的脚本，仅使用可信的本地副本。
 
-[SHA256SUMS](lean/SHA256SUMS) 原样保留通用证明包的 196 项校验值，范围不含网页、上升链扩展或交叉测试。有 `sha256sum` 时可在 `bms-levels/lean` 中运行 `sha256sum -c SHA256SUMS`。
+[SHA256SUMS](lean/SHA256SUMS) 原样保留通用证明包的 196 项校验值，范围不含网页、两项扩展或交叉测试。有 `sha256sum` 时可在 `bms-levels/lean` 中运行 `sha256sum -c SHA256SUMS`。
 
 [共享证明中的第三方模块](lean/shared/OrdinalFormal/ReflectionTransport.lean)保留原始来源和修改说明，所附 [Apache 2.0 许可文本](lean/1Y-Apache-2.0.txt)适用于相应的第三方代码。
