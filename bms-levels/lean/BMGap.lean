@@ -50,7 +50,8 @@ theorem Diff.crown (d : Diff Q P P.n P.top) (o : P.Ordinary) :
   exact (hl.root_chain o.marked (Nat.sub_le _ 1)).same
     fun _ _ hu => d.cols _ (Nat.lt_of_le_of_lt hu (P.lt hl.npos _)) _
 
-theorem Diff.gap (d : Diff Q P P.n r) (o : P.Ordinary) (g : Q.Good)
+theorem Diff.gap_lead (d : Diff Q P P.n r) (o : P.Ordinary) (g : Q.Ordinary)
+    (ok : Q.Pair (P.top-1) P.root P.n → Q.InOrder (P.top-1) P.root P.n)
     (e : Diff (P.expand k) Q P.n s) (hk : 0 < k) : False := by
   have hl := d.live
   have hm : 0 < P.top := hl
@@ -74,7 +75,7 @@ theorem Diff.gap (d : Diff Q P P.n r) (o : P.Ordinary) (g : Q.Good)
       omega
     omega
   subst r
-  have c := d.peer o g.ordinary
+  have c := d.peer o g
   rw [← hl.root_eq] at c f
   have lim := (c.next (Nat.ne_of_gt f)).le
   have eq : ∀ i, P.top ≤ i → (P.expand k).p P.n i = Q.p P.root i := by
@@ -86,8 +87,12 @@ theorem Diff.gap (d : Diff Q P P.n r) (o : P.Ordinary) (g : Q.Good)
   have pair : Q.Pair (P.top-1) P.root P.n := by
     refine ⟨by have := P.top_le; omega, hl.pos,hl.lt,d.left,d.crown o,?_⟩
     rw [show P.top-1+1 = P.top by omega,← e.rows _ he,eq _ (Nat.le_refl _)]
-  have le := (g.order (Nat.zero_le _) pair).lead s (by omega)
+  have le := (ok pair).lead s (by omega)
     (fun i hi hi' => (e.rows _ hi').symm.trans (eq i (by omega)))
   omega
+
+theorem Diff.gap (d : Diff Q P P.n r) (o : P.Ordinary) (g : Q.Good)
+    (e : Diff (P.expand k) Q P.n s) (hk : 0 < k) : False :=
+  d.gap_lead o g.ordinary (g.order (Nat.zero_le _)) e hk
 
 end BM.Table

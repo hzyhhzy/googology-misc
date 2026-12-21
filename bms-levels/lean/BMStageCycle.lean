@@ -49,7 +49,8 @@ theorem reserve (w : Stage X C G d) (body : G.root+d*G.w < C.n) (hs : 1 < G.top)
   have h1 := b.path.le
   have h2 := w.extent.2.1
   refine ⟨_,by exact Nat.le_sub_one_of_lt hb,b.twig,?_,X.quotient G d,G,_,
-    id,Rebase.id _ (by omega),Rebase.id _ (by omega),?_,w.proper,w.std,lt⟩
+    id,Rebase.id _ (by omega),Rebase.id _ (by omega),?_,w.proper.marked,
+    fun r => w.proper.go (R := r) w.std lt⟩
   · by_cases hi : 1 < (X.quotient G d).top
     · exact .inr hi
     have hp := (w.deck body).tall steady hs (by rw [←w.body body];omega)

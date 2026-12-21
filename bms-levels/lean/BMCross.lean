@@ -39,11 +39,12 @@ theorem Live.head_pair (hl : P.Live) (hij : i < j) (hj : j ≤ k)
   intro _ t ht ht' _ _ s _ _
   exact Nat.le_of_eq (hl.period (Nat.le_of_lt hij) ht ht' s)
 
-theorem Good.head_later (o : P.Good) (hl : P.Live)
+theorem Ordinary.head_later (o : P.Ordinary)
+    (ok : P.Pair r P.root b → P.InOrder r P.root b) (hl : P.Live)
     (hij : i < j) (hj : j ≤ k) (hb : P.root ≤ b) (hb' : b < P.n)
     (e : (P.expand k).Pair r (P.root+i*P.w) (b+j*P.w)) :
     (P.expand k).InOrder r (P.root+i*P.w) (b+j*P.w) := by
-  have hm := o.ordinary.marked
+  have hm := o.marked
   have hi : i ≤ k := by omega
   have ef := e.eq
   have far := hl.far hm hij hj hb hb' (r+1)
@@ -77,7 +78,7 @@ theorem Good.head_later (o : P.Good) (hl : P.Live)
       omega
     omega
   have c := (hl.across hm hij hj (Nat.le_refl _) hl.lt hb hb' e.path).2.1
-  apply o.mirror e hl.pos eb (Nat.le_of_lt hb') c left
+  apply mirror_order ok e hl.pos eb (Nat.le_of_lt hb') c left
     (fun s _ => hl.expand_copy eb hb' hj s)
   intro d
   have al : P.Aligned P.root b j k := ⟨hl,eb,hb',hj,.inl hb⟩
@@ -87,7 +88,13 @@ theorem Good.head_later (o : P.Good) (hl : P.Live)
   intro t ht ht' s _
   exact hl.period (Nat.le_of_lt hij) ht (by omega) _
 
-theorem Good.seam_order (o : P.Good) (hl : P.Live)
+theorem Good.head_later (o : P.Good) (hl : P.Live)
+    (hij : i < j) (hj : j ≤ k) (hb : P.root ≤ b) (hb' : b < P.n)
+    (e : (P.expand k).Pair r (P.root+i*P.w) (b+j*P.w)) :
+    (P.expand k).InOrder r (P.root+i*P.w) (b+j*P.w) :=
+  o.ordinary.head_later (o.order (Nat.zero_le _)) hl hij hj hb hb' e
+
+theorem seam_order_of (ok : P.Pair r a P.n → P.InOrder r a P.n) (hl : P.Live)
     (hi : i+1 ≤ k) (ha : P.root < a) (ha' : a < P.n)
     (hc : Chain P r P.n a) (hr : r+1 < P.top)
     (e : (P.expand k).Pair r (a+i*P.w) (P.n+i*P.w)) :
@@ -96,7 +103,7 @@ theorem Good.seam_order (o : P.Good) (hl : P.Live)
   have he := e.eq
   rw [hl.expand_copy ha ha' hip,hl.seam_low hi hr,move_eq_iff] at he
   have pa : P.Pair r a P.n := ⟨e.row,by omega,ha',Nat.le_refl _,hc,he⟩
-  have g := o.order (Nat.zero_le _) pa
+  have g := ok pa
   have aux : ∀ s, r < s → s ≤ P.top →
       (∀ j, r < j → j < s →
         (P.expand k).p (P.n+i*P.w) j = (P.expand k).p (a+i*P.w) j) →
@@ -125,5 +132,12 @@ theorem Good.seam_order (o : P.Good) (hl : P.Live)
   have u := strict (fun j hj _ => et _ hj)
   rw [et _ (by omega : r < P.top)] at u
   omega
+
+theorem Good.seam_order (o : P.Good) (hl : P.Live)
+    (hi : i+1 ≤ k) (ha : P.root < a) (ha' : a < P.n)
+    (hc : Chain P r P.n a) (hr : r+1 < P.top)
+    (e : (P.expand k).Pair r (a+i*P.w) (P.n+i*P.w)) :
+    (P.expand k).InOrder r (a+i*P.w) (P.n+i*P.w) :=
+  seam_order_of (o.order (Nat.zero_le _)) hl hi ha ha' hc hr e
 
 end BM.Table

@@ -7,7 +7,7 @@ namespace BM.Table
 set_option autoImplicit false
 variable {h i j k a b x y t r s u d : Nat} {P Q : Table h}
 
-theorem Good.mirror (o : P.Good) (e : Q.Pair r x y)
+theorem mirror_order (ok : P.Pair r a b → P.InOrder r a b) (e : Q.Pair r x y)
     (ha : 0 < a) (hab : a < b) (hb : b ≤ P.n) (hc : Chain P r b a)
     (ea : ∀ s, r < s → Q.p x s = move u d (P.p a s))
     (eb : ∀ s, r < s → Q.p y s = move u d (P.p b s))
@@ -15,7 +15,7 @@ theorem Good.mirror (o : P.Good) (e : Q.Pair r x y)
   have p : P.Pair r a b := ⟨e.row,ha,hab,hb,hc,by
     apply (move_eq_iff (u := u) (d := d)).mp
     rw [← ea _ (Nat.lt_succ_self r),← eb _ (Nat.lt_succ_self r),e.eq]⟩
-  have g := o.order (Nat.zero_le _) p
+  have g := ok p
   have pull : ∀ s, r < s → Q.p y s = Q.p x s → P.p b s = P.p a s := by
     intro s hs f
     rw [ea s hs,eb s hs,move_eq_iff] at f
@@ -26,6 +26,13 @@ theorem Good.mirror (o : P.Good) (e : Q.Pair r x y)
     exact g.lead _ hs (fun j hj hj' => pull j hj (hprev _ hj hj'))
   intro h
   exact v (g.next fun j hj => pull j hj (h _ hj))
+
+theorem Good.mirror (o : P.Good) (e : Q.Pair r x y)
+    (ha : 0 < a) (hab : a < b) (hb : b ≤ P.n) (hc : Chain P r b a)
+    (ea : ∀ s, r < s → Q.p x s = move u d (P.p a s))
+    (eb : ∀ s, r < s → Q.p y s = move u d (P.p b s))
+    (v : P.Rival a b → Q.Rival x y) : Q.InOrder r x y :=
+  mirror_order (o.order (Nat.zero_le _)) e ha hab hb hc ea eb v
 
 theorem Live.head_low (hl : P.Live) (hm : P.Marked) (hi : i+1 ≤ k) (hr : r < P.top) :
     P.root+i*P.w ≤ (P.expand k).p (P.root+(i+1)*P.w) r := by
@@ -44,7 +51,8 @@ theorem Live.or_old (hl : P.Live) (hi : i ≤ k) (hb : b < P.n)
     rw [move_self,hl.expand_head hi (hx rfl e),move_lt (P.lt hl.pos _)]
   rw [move_ge (Nat.le_of_lt f),hl.expand_copy f hb hi]
 
-theorem Good.aligned (o : P.Good) (d : P.Aligned a b i k)
+theorem Ordinary.aligned (o : P.Ordinary)
+    (ok : P.Pair r a b → P.InOrder r a b) (d : P.Aligned a b i k)
     (e : (P.expand k).Pair r (move P.root (i*P.w) a) (b+i*P.w)) :
     (P.expand k).InOrder r (move P.root (i*P.w) a) (b+i*P.w) := by
   have hl := d.live
@@ -61,8 +69,8 @@ theorem Good.aligned (o : P.Good) (d : P.Aligned a b i k)
       rw [ha0,move_lt hl.pos] at f
       omega
     omega
-  have hc := hl.pull o.ordinary.marked hi hb (r := r) (a := a) (by rw [old]; exact e.path)
-  apply o.mirror (u := P.root) (d := i*P.w) e pos ha (Nat.le_of_lt hb) hc _ _ d.rival
+  have hc := hl.pull o.marked hi hb (r := r) (a := a) (by rw [old]; exact e.path)
+  apply mirror_order (u := P.root) (d := i*P.w) ok e pos ha (Nat.le_of_lt hb) hc _ _ d.rival
   · intro s hs
     apply hl.or_old hi (by omega)
     intro h h'
@@ -72,7 +80,7 @@ theorem Good.aligned (o : P.Good) (d : P.Aligned a b i k)
     by_cases m : r+1 < P.top
     · have f := e.eq
       rw [move_self,hl.expand_copy ha hb hi] at f
-      have u := hl.head_low o.ordinary.marked hi m
+      have u := hl.head_low o.marked hi m
       have l := (P.expand k).lt (by have := hl.pos; omega : 0 < P.root+(j+1)*P.w) (r+1)
       unfold move at f
       split at f <;> omega
@@ -87,10 +95,15 @@ theorem Good.aligned (o : P.Good) (d : P.Aligned a b i k)
   by_cases m : r+1 < P.top
   · have f := e.eq
     rw [move_lt ha,expand_old (by omega : a < P.n)] at f
-    have u := hl.head_low o.ordinary.marked hi m
+    have u := hl.head_low o.marked hi m
     have l := P.lt pos (r+1)
     omega
   omega
+
+theorem Good.aligned (o : P.Good) (d : P.Aligned a b i k)
+    (e : (P.expand k).Pair r (move P.root (i*P.w) a) (b+i*P.w)) :
+    (P.expand k).InOrder r (move P.root (i*P.w) a) (b+i*P.w) :=
+  o.ordinary.aligned (o.order (Nat.zero_le _)) d e
 
 theorem Good.same (o : P.Good) (hl : P.Live) (hi : i ≤ k)
     (ha : P.root ≤ a) (hab : a < b) (hb : b < P.n)

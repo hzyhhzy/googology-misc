@@ -15,8 +15,8 @@ theorem Ordinary.over (o : P.Ordinary) (hx : x ≤ P.n) (hb : b < x)
       (o.inside hx (.one _ _ _) e (Nat.le_of_lt hb)))
   omega
 
-theorem Diff.obstruct (e : Diff P Q (b+t) s) (g : Q.Ordered i)
-    (hi : i ≤ a) (p : P.Pair r a b) (tie : P.Tie r a b) (ht : 0 < t)
+theorem Diff.obstruct_pair (e : Diff P Q (b+t) s) (ok : Q.Pair r a b → Q.InOrder r a b)
+    (p : P.Pair r a b) (tie : P.Tie r a b) (ht : 0 < t)
     (st : Stream Q b t)
     (rep : ∀ u, 0 < u → u ≤ t → ∀ j, 0 < j →
       P.p (b+u) j = move a (b-a) (P.p (a+u) j)) : False := by
@@ -29,7 +29,7 @@ theorem Diff.obstruct (e : Diff P Q (b+t) s) (g : Q.Ordered i)
   have tq : Q.Tie r a b := by
     intro j hj
     rw [← col a (by omega),← col b (by omega),tie j hj]
-  have v := (g hi cq).next tq
+  have v := (ok cq).next tq
   have mt : Q.Match a b t := by
     intro u hu hu' j hj
     rw [← col _ (by omega : b+u < b+t),← col _ (by omega : a+u < b+t),rep u hu (by omega) j hj]
@@ -39,23 +39,37 @@ theorem Diff.obstruct (e : Diff P Q (b+t) s) (g : Q.Ordered i)
   rw [← col _ (by omega : a+t < b+t),← rep t ht (Nat.le_refl _) s e.rpos] at z
   exact Nat.not_le_of_lt e.lt z
 
-theorem Diff.sibling (e : Diff P Q x s) (g : Q.Good) (hb : 0 < b) (hx : b < x)
+theorem Diff.obstruct (e : Diff P Q (b+t) s) (g : Q.Ordered i)
+    (hi : i ≤ a) (p : P.Pair r a b) (tie : P.Tie r a b) (ht : 0 < t)
+    (st : Stream Q b t)
+    (rep : ∀ u, 0 < u → u ≤ t → ∀ j, 0 < j →
+      P.p (b+u) j = move a (b-a) (P.p (a+u) j)) : False :=
+  e.obstruct_pair (g hi) p tie ht st rep
+
+theorem Diff.sibling_pair (e : Diff P Q x s) (g : Q.Ordinary)
+    (ok : Q.Pair 0 b x → Q.InOrder 0 b x) (hb : 0 < b) (hx : b < x)
     (eq : ∀ r, 0 < r → P.p x r = P.p b r) : b ≤ Q.p x 1 := by
   have h1 := e.rpos
   have f := e.lt
   rw [eq s h1,e.cols _ hx] at f
   by_cases h : s = 1
   · subst s
-    exact g.ordinary.over e.right hx f
+    exact g.over e.right hx f
   have q : Q.Pair 0 b x := by
     refine ⟨by have := e.rle; omega,hb,hx,e.right,.base _ (by omega),?_⟩
     rw [← e.cols b hx,← e.rows (0+1) (by omega),eq _ (by omega)]
-  have u := (g.order (Nat.zero_le _) q).lead s h1 (by
+  have u := (ok q).lead s h1 (by
     intro j hj hj'
     rw [← e.cols b hx,← e.rows _ hj',eq _ hj])
   omega
 
-theorem Live.noExtension (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
+theorem Diff.sibling (e : Diff P Q x s) (g : Q.Good) (hb : 0 < b) (hx : b < x)
+    (eq : ∀ r, 0 < r → P.p x r = P.p b r) : b ≤ Q.p x 1 :=
+  e.sibling_pair g.ordinary (g.order (Nat.zero_le _)) hb hx eq
+
+theorem Live.noExtension_pair (hl : P.Live) (o : P.Ordinary) (g : Q.Ordinary)
+    (ok : ∀ ⦃a b⦄, (a=P.root ∨ P.n ≤ a) → P.n ≤ b → Q.Pair (P.top-1) a b → Q.InOrder (P.top-1) a b)
+    (sib : Q.Ordered P.n)
     (e : Diff (P.expand k) Q (P.root+(i+1)*P.w+t) s)
     (hi : i+1 ≤ k) (ht : 0 < t) (hw : t ≤ P.w) : False := by
   have hm : 0 < P.top := hl
@@ -71,7 +85,11 @@ theorem Live.noExtension (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
     refine ⟨by have := P.top_le; omega, by omega,ab,left,
       hl.head_path o.marked ht' (by omega) hi,?_⟩
     exact (tie _ (by omega)).symm
-  apply e.obstruct g.order (Nat.zero_le _) p tie ht
+  have bound : P.root+i*P.w=P.root ∨ P.n ≤ P.root+i*P.w := by
+    cases i
+    · simp
+    rw [Nat.succ_mul];have := hl.root_w;omega
+  apply e.obstruct_pair (ok bound (by rw [hl.head_succ];omega : P.n ≤ P.root+(i+1)*P.w)) p tie ht
   · intro u hu hu'
     have hu0 := hl.root_w
     rcases Nat.eq_or_lt_of_le hu' with h|h
@@ -86,7 +104,8 @@ theorem Live.noExtension (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
             exact Nat.le_trans le (Nat.le_of_lt l)
           rw [← e.rows _ hr]
           exact le
-        exact e.sibling g (by omega) (by omega) eq
+        exact e.sibling_pair g (sib (by rw [Nat.succ_mul];omega : P.n ≤ P.root+(i+1)*P.w))
+          (by omega) (by omega) eq
       rcases Nat.eq_or_lt_of_le hw with hwt|hwt
       · subst t
         have ee : P.root+(i+1)*P.w+P.w = P.root+(i+1+1)*P.w := by
@@ -105,7 +124,15 @@ theorem Live.noExtension (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
   intro u hu hu' j _
   exact hl.period (by omega) hu (by have := e.left; omega) _
 
-theorem Live.noLater (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
+theorem Live.noExtension (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
+    (e : Diff (P.expand k) Q (P.root+(i+1)*P.w+t) s)
+    (hi : i+1 ≤ k) (ht : 0 < t) (hw : t ≤ P.w) : False :=
+  hl.noExtension_pair o g.ordinary (fun _ _ _ _ => g.order (Nat.zero_le _))
+    (fun _ _ _ _ => g.order (Nat.zero_le _)) e hi ht hw
+
+theorem Live.noLater_pair (hl : P.Live) (o : P.Ordinary) (g : Q.Ordinary)
+    (ok : ∀ ⦃a b⦄, (a=P.root ∨ P.n ≤ a) → P.n ≤ b → Q.Pair (P.top-1) a b → Q.InOrder (P.top-1) a b)
+    (sib : Q.Ordered P.n)
     (e : Diff (P.expand k) Q x s) (hx : P.n < x) : False := by
   have := hl.lt
   obtain ⟨i,b,hi,hb,hb',he⟩ := hl.block (by omega : P.root ≤ x-1)
@@ -116,6 +143,11 @@ theorem Live.noLater (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
   let t := b+1-P.root
   have ee : x = P.root+(i+1)*P.w+t := by unfold t; omega
   rw [ee] at e
-  exact hl.noExtension o g e hi (by unfold t; omega) (by unfold t; have := hl.root_w; omega)
+  exact hl.noExtension_pair o g ok sib e hi (by unfold t; omega) (by unfold t; have := hl.root_w; omega)
+
+theorem Live.noLater (hl : P.Live) (o : P.Ordinary) (g : Q.Good)
+    (e : Diff (P.expand k) Q x s) (hx : P.n < x) : False :=
+  hl.noLater_pair o g.ordinary (fun _ _ _ _ => g.order (Nat.zero_le _))
+    (fun _ _ _ _ => g.order (Nat.zero_le _)) e hx
 
 end BM.Table

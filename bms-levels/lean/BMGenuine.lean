@@ -6,14 +6,15 @@ namespace BM.Table
 set_option autoImplicit false
 variable {h i j k a b x y t r s : Nat} {P Q : Table h}
 
-theorem Good.cross (o : P.Good) (hl : P.Live) (hij : i < j) (hj : j ≤ k)
+theorem Ordinary.cross (o : P.Ordinary)
+    (ok : P.Pair r a P.n → P.InOrder r a P.n) (hl : P.Live) (hij : i < j) (hj : j ≤ k)
     (ha : P.root < a) (ha' : a < P.n) (hb : P.root ≤ b) (hb' : b < P.n)
     (e : (P.expand k).Pair r (a+i*P.w) (b+j*P.w)) :
     (P.expand k).InOrder r (a+i*P.w) (b+j*P.w) := by
-  have hm := o.ordinary.marked
+  have hm := o.marked
   obtain ⟨c,_,hr⟩ := hl.across hm hij hj (Nat.le_of_lt ha) ha' hb hb' e.path
   have cw : Chain P (r+1) P.n P.root := .step (hl.root_chain hm hr)
-  have cy := o.ordinary.interval (Nat.le_refl _) cw c (Nat.le_of_lt ha)
+  have cy := o.interval (Nat.le_refl _) cw c (Nat.le_of_lt ha)
   have pr := (cy.next (Nat.ne_of_gt ha)).le
   have ef := e.eq
   rw [hl.expand_copy ha ha' (by omega : i ≤ k),move_ge pr] at ef
@@ -32,7 +33,13 @@ theorem Good.cross (o : P.Good) (hl : P.Live) (hij : i < j) (hj : j ≤ k)
     omega
   subst l'
   rw [hl.head_succ] at e ⊢
-  exact o.seam_order hl hj ha ha' c hr' e
+  exact seam_order_of ok hl hj ha ha' c hr' e
+
+theorem Good.cross (o : P.Good) (hl : P.Live) (hij : i < j) (hj : j ≤ k)
+    (ha : P.root < a) (ha' : a < P.n) (hb : P.root ≤ b) (hb' : b < P.n)
+    (e : (P.expand k).Pair r (a+i*P.w) (b+j*P.w)) :
+    (P.expand k).InOrder r (a+i*P.w) (b+j*P.w) :=
+  o.ordinary.cross (o.order (Nat.zero_le _)) hl hij hj ha ha' hb hb' e
 
 theorem Good.unrolled (o : P.Good) (hl : P.Live) (k : Nat) :
     (P.expand k).Good := by
