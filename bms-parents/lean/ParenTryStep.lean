@@ -7,9 +7,10 @@ variable {C G Z U V : Table h} {p q : Nat} {n c e : Nat} {f g : Nat → Nat}
 
 def trySkip (P : Table h) (x b m u : Nat) : Option (Table h) :=
   let p := P.prevWall b x
-  if P.guarded b m p then none
-  else if x<P.nextWall b x ∨ m<(P.take x).top then some (P.aim b m u p)
-  else if P.p x 1=b then some (P.aim b m u x)
+  if x<P.nextWall b x ∨ m<(P.take x).top then
+    if P.guarded b m p then none else some (P.aim b m u p)
+  else if P.p x 1=b then
+    if P.guarded b m p then none else some (P.aim b m u x)
   else
     let t := P.land b m u
     if P.p b m<t then P.tryLanding x b m u t else none
@@ -35,25 +36,27 @@ theorem Skip.probe (w : Skip P x b m u) : Probe P (P.trySkip x b m u) := by
   have z := P.segment w.bx w.le
   unfold trySkip
   dsimp only
-  split
-  · trivial
-  rename_i ok
-  have cap := (unguarded (Nat.lt_trans w.ux w.ub)).mp (Bool.eq_false_iff.mpr ok)
+  have cap (ok : ¬P.guarded b m (P.prevWall b x)=true) :=
+    (unguarded (Nat.lt_trans w.ux w.ub)).mp (Bool.eq_false_iff.mpr ok)
   split
   · rename_i hi
-    have d := w.aimed z cap
+    split
+    · trivial
+    have d := w.aimed z (cap (by assumption))
     exact Advance.mk d.mq d.up.lex (w.high z d hi)
   rename_i low
   have ht : (P.take x).top=m := by have := w.top;omega
   have cut : P.nextWall b x=x := by have := z.le;omega
   rw [cut] at z
   split
-  · exact w.direct z ht cap (by assumption)
+  · split
+    · trivial
+    exact w.direct z ht (cap (by assumption)) (by assumption)
   rename_i ne
   have g := Nat.lt_of_le_of_ne (w.firstPath.next (Nat.ne_of_gt w.bx)).le (Ne.symm ne)
   split
   · have v : Landing P x b m u (P.land b m u) := ⟨w,ht,g,P.land_path _ _ _,by assumption⟩
-    exact v.probe z cap
+    exact v.probe z
   trivial
 
 theorem Crack.probe (w : Crack P x j b) : Probe P (P.tryPatch x j b) := by

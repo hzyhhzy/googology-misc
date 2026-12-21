@@ -17,20 +17,18 @@ def returnReady (P : Table h) (x b m u t : Nat) : Bool := decide (
     (((List.range (P.n+1)).any fun y => decide (x<y ∧ u<P.p y 1 ∧ P.p y 1≤b))=true ∨ P.guarded u m x=true)))
 
 theorem Landing.checked (w : Landing P x b m u t) (z : Segment P b x p x)
-    (cap : Capped P b m p) (same : P.inheritAt b m t=P.take b)
+    (cap : Capped P b m x) (same : P.inheritAt b m t=P.take b)
     (st : (P.inheritAt x m b).Standard) (test : P.returnReady x b m u t=true) :
     ReturnCase P x b m u t := by
   unfold returnReady at test
   obtain ⟨quiet,ceil,after⟩ := of_decide_eq_true test
-  refine ⟨w,same,st,?_,z.right.detached w.mp ?_,?_,?_⟩
+  refine ⟨w,same,st,?_,z.right.detached w.mp cap,?_,?_⟩
   · intro y s hy l hs e
     obtain _|s := s
     · omega
     have := w.positive
     have l := P.bound hs (by omega : P.p y (s+1)≠0)
     exact quiet y (by omega) s (by omega) ⟨hy,e⟩
-  · intro i r e n
-    exact cap (by have := z.gt;omega : p<i) n
   · intro a y r ua _ c l cy yx hr hit
     obtain _|r := r
     · omega
@@ -51,13 +49,15 @@ def tryLanding (P : Table h) (x b m u t : Nat) : Option (Table h) :=
   if P.inheritAt b m t=P.take b then
     let Y := P.inheritAt x m b
     if Y.standardB then
-      if P.returnReady x b m u t then some (P.returnStep x b m u t) else none
+      if P.guarded b m x=false ∧ P.returnReady x b m u t then some (P.returnStep x b m u t) else none
     else P.tryProject x Y
+  else if P.guarded b m (P.prevWall b x) then none
   else some (P.stitch (P.inheritAt b m t) (P.prevWall b x))
 
 theorem Landing.probe [R : Rank h] (w : Landing P x b m u t)
-    (z : Segment P b x (P.prevWall b x) x) (cap : Capped P b m (P.prevWall b x)) :
+    (z : Segment P b x (P.prevWall b x) x) :
     Probe P (P.tryLanding x b m u t) := by
+  have pos := Nat.lt_trans w.ux w.ub
   unfold tryLanding
   split
   · rename_i same
@@ -65,11 +65,15 @@ theorem Landing.probe [R : Rank h] (w : Landing P x b m u t)
     split
     · rename_i std
       split
-      · exact (w.checked z cap same (standardB_iff.mp std) (by assumption)).progress
+      · rename_i ok
+        exact (w.checked z ((unguarded pos).mp ok.1) same (standardB_iff.mp std) ok.2).progress
       trivial
     rename_i bad
     exact w.toFocus.tryProject (w.fall same) (w.lowerCrown.under w.row) w.lowerOrd
       (fun v => bad (standardB_iff.mpr v))
-  exact w.change z cap (by assumption)
+  rename_i diff
+  split
+  · trivial
+  exact w.change z ((unguarded pos).mp (Bool.eq_false_iff.mpr (by assumption))) diff
 
 end BM.Table
