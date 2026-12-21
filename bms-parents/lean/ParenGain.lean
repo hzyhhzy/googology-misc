@@ -46,7 +46,7 @@ theorem Piece.gain (w : Piece P m t u i j d y z s) (x : Ballot P X m t u)
   have c := w.chosenPre
   have n := w.kin.qy
   have d0 : Emb ((P.chosen m t u d z s).take (P.n-1)) B g := by rw [c.small n];exact a
-  have eq := (w.admit x big).join a b.mark
+  have eq := (w.acceptBallot x big).join a b.mark
   rw [e.insert_join b.pre] at eq
   exact ⟨_,.join d0 n w.marked b.mark,(c.join n d0).desc.weak.trans (eq.trans b.rank)⟩
 

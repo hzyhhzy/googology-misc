@@ -78,7 +78,7 @@ theorem Ballot.portable (w : Ballot P X m t u) (q : Candidate P Y m t u)
     (Nat.le_trans (Nat.sub_le _ _) w.trunk.start)
     (q.actual.trans w.actual.symm) (w.reaches q big)
 
-theorem Piece.admit (w : Piece P m t u i j d y z s) (q : Ballot P X m t u)
+theorem Piece.acceptBallot (w : Piece P m t u i j d y z s) (q : Ballot P X m t u)
     (big : ¬X ≺ₗ P.reduced m t d z s) :
     Portable ((P.raw m t d z s).repin P.n t u) (X.repin P.n t u) (P.n-1) :=
   w.tucked.outward.trans (q.portable w.selected big)
