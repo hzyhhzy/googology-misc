@@ -9,7 +9,7 @@ variable {C G Z U V : Table h} {p q : Nat} {n c e : Nat} {f g : Nat → Nat}
 ordinariness needed at a nonordinary focus. -/
 structure ClosedBlocks (P : Table h) (f : Nat → Nat) : Prop extends Watched P f where
   first : ∀ ⦃a x⦄, 0<a → a<x → x≤f a → Nearby P x 1
-  higher : ∀ ⦃a x r⦄, 0<a → a<x → x≤f a → 1<r → Chain P (r-1) x a → P.p x r≤P.p a r
+  higher : ∀ ⦃a x r⦄, 0<a → a<x → x≤f a → 1<r → P.p x r<a → Chain P (r-1) x a → P.p x r≤P.p a r
 
 theorem Sown.closed (w : Sown P 0) : ClosedBlocks P id :=
   ⟨w.watched,fun _ _ _ h e => False.elim (Nat.not_le_of_lt h e),
@@ -18,7 +18,7 @@ theorem Sown.closed (w : Sown P 0) : ClosedBlocks P id :=
 theorem Skip.free (w : Skip P x b m u) (c : ClosedBlocks P f) : FreeSkip P x b m u f := by
   refine ⟨w,c.toWatched,Nat.lt_of_not_ge ?_⟩
   intro h
-  have e := c.higher (Nat.lt_trans w.ux w.ub) w.bx h w.row w.xb
+  have e := c.higher (Nat.lt_trans w.ux w.ub) w.bx h w.row (by rw [w.edge];exact w.ub) w.xb
   rw [w.edge] at e;exact Nat.not_le_of_lt w.low e
 
 structure FreeCrack (P : Table h) (x j b : Nat) (f : Nat → Nat) : Prop

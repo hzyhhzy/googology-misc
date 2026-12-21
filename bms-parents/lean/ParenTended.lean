@@ -9,8 +9,14 @@ variable {C G Z U V : Table h} {p q : Nat} {n c e : Nat} {f g : Nat → Nat}
 Local comparisons only look to the right of the point. -/
 structure Tended (P : Table h) (f : Nat → Nat) : Prop extends ClosedBlocks P f where
   flat : ∀ ⦃i j⦄, 0<i → i<j → j≤f i → j≤P.n → f j=f i
-  tree : ∀ ⦃i j⦄, 0<i → i<j → j≤f i → j≤P.n → Wall P (P.p j 1) (f i)
+  family : ∀ ⦃i j⦄, 0<i → i<j → j≤f i → j≤P.n → 0<P.p j 1 ∧ f (P.p j 1)=f i
   screen : ∀ ⦃i⦄, 0<i → i≤P.n → Screen P i (f i)
+
+theorem Tended.tree (b : Tended P f) (hi : 0<i) (ij : i<j) (jt : j≤f i) (jn : j≤P.n) :
+    Wall P (P.p j 1) (f i) := by
+  obtain ⟨s,e⟩ := b.family hi ij jt jn
+  rw [←e]
+  exact b.endAt s (Nat.le_trans (P.le _ _) jn)
 
 theorem Sown.tended (v : Sown P 0) : Tended P id := by
   refine ⟨v.closed,?_,?_,?_⟩
