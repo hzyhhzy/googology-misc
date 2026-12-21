@@ -15,11 +15,10 @@ theorem InBounds.width (v : InBounds P N) : P.n≤2^(N-1) := by
 theorem capacity.pos (N k : Nat) : 0<capacity N k := Nat.pow_pos (by omega)
 
 theorem Palette.initial (P : Table h) : Palette P id id P.n := by
-  refine ⟨⟨fun _ l r => ⟨l,r⟩,fun _ _ _ h _ => h,?_⟩,?_,?_⟩
+  refine ⟨⟨fun _ l r => ⟨l,r⟩,fun _ _ _ h _ => h,?_⟩,?_⟩
   · intro i j hi _ _ eq
     change i=j at eq
     rw [←eq,Nat.add_sub_cancel_left];exact capacity.pos _ _
-  · intro i j _ lt _ e;exact False.elim (Nat.not_le_of_lt lt e)
   intro i j _ lt _ _ eq;exact False.elim (Nat.ne_of_lt lt eq)
 
 theorem Marked.seed_state [Rank h] (mp : P.Marked) : InBounds P.seed P.seed.n :=
@@ -27,10 +26,7 @@ theorem Marked.seed_state [Rank h] (mp : P.Marked) : InBounds P.seed P.seed.n :=
 
 theorem InBounds.build (mp : P.Marked) (houses : ∀ ⦃i⦄, 0<i → i≤P.n → Housed P f i)
     (palette : Palette P f c' N) : InBounds P N := by
-  refine ⟨_,c',mp,Tended.cover mp houses,⟨palette.toSeats,?_,?_⟩⟩
-  · intro i j hi lt n g
-    rw [limitF,if_pos (by omega : i≤P.n)] at g
-    exact palette.block hi lt n g
+  refine ⟨_,c',mp,Tended.cover mp houses,⟨palette.toSeats,?_⟩⟩
   intro i j hi lt n g
   rw [limitF,if_pos (by omega : i≤P.n)] at g
   exact palette.aux hi lt n g

@@ -7,16 +7,6 @@ variable {C G Z U V : Table h} {p q : Nat} {n c e : Nat} {f g : Nat → Nat}
 
 variable {N : Nat} {c' c₀ F H : Nat → Nat}
 
-theorem Layout.recolor (w : Layout Q q g H) (eq : ∀ ⦃i⦄, 0<i → i≤q → H i=F i) :
-    Layout Q q g F := by
-  refine ⟨w.house,w.closed,?_,?_⟩
-  · intro i j hi l n b
-    rw [←eq hi (by omega),←eq (by omega : 0<j) n]
-    exact w.block hi l n b
-  intro i j hi l n b e
-  rw [←eq hi (by omega),←eq (by omega : 0<j) n] at e
-  exact w.aux hi l n b e
-
 namespace SkipPatch
 variable (w : SkipPatch P Q x b m u p q f)
 include w
@@ -30,13 +20,10 @@ theorem front (v : ExtraPart P Q x b m u q) (old : MarkedState P f c' N) :
       exact w.beforeBed v o (by have := e hi n;have := w.bn;omega)
     intro i hi n
     exact w.fringe.earlyAux (w.prov v) hi n
-  apply (z.append (w.leaf v) (c := c' b) (fun _ hi l =>
-    old.palette.start w.bn w.crown.le e w.rootUsed hi l)).recolor
-  intro i _ n
-  rw [setBlock]
-  split
-  · rfl
-  rw [show i=b by omega]
+  apply z.widen (w.leaf v) (fun _ _ _ => rfl)
+  intro i j h l a c
+  rw [show j=b by omega]
+  exact old.palette.start w.bn w.crown.le e w.rootUsed h l
 
 theorem cleared (z : Tended P f) : ClearAt f p := z.clear w.cut (fun _ => w.fp)
 

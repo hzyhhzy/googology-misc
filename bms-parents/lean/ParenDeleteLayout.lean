@@ -14,15 +14,13 @@ theorem Fringe.crop (w : Fringe P Q a b p q) (old : MarkedState P f c' N)
     (keep : ∀ ⦃i⦄, 0<i → i≤a → Start f i → Bed P i (f i) → Bed Q i (min (f i) a)) :
     Layout Q a (cropped f a) c' := by
   have n := Nat.le_trans w.ap w.le
-  refine ⟨?_,fun _ _ _ => Nat.min_le_right _ _,?_,?_⟩
+  refine ⟨?_,fun _ _ _ => Nat.min_le_right _ _,?_⟩
   · intro j hj ja
     obtain ⟨i,l,r,s,g⟩ := old.tended.locate hj (by omega)
     have z := keep g.pos (by omega) s g
     refine ⟨i,_,l,by omega,z,?_⟩
     intro k h t
     rw [cropped,old.tended.uniform g.pos (by omega) h (by omega)]
-  · intro i j hi l m h
-    exact old.palette.block hi l (by omega) (Nat.le_trans h (Nat.min_le_left _ _))
   intro i j hi l m h e
   unfold cropped at h
   exact w.earlyAux v (by omega) m (old.palette.aux hi l (by omega) (by omega) e)

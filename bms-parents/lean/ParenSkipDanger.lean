@@ -55,8 +55,9 @@ theorem risk (v : ExtraPart P Q x b m u q) (g : Bed P i t) (tb : t<b)
       have := w.mp.row_le (by omega : i≤P.n) (by omega : m≤r)
       have := w.mp.row_le (by omega : i≤P.n) (by omega : 1≤m)
       exact False.elim (f ⟨by omega,by omega⟩)
-    rcases v.ext a yq hr (by omega) with ⟨e,_⟩|⟨_,z,bz,zx,c⟩
+    rcases v.ext a yq hr (by omega) with ⟨e,_⟩|⟨_,old⟩
     · exact ⟨e,fun _ => by omega⟩
+    obtain ⟨z,bz,zx,c⟩ := old (by omega)
     rw [←c] at lo hi
     exact False.elim (h.noMiddle it (by omega) (by omega) hr lo hi)
   obtain ⟨e,⟨_,_⟩|⟨eq,c⟩⟩ := h.avoid (by omega : i<x) xd (by omega : 0<m)

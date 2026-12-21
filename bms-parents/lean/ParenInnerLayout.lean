@@ -21,17 +21,10 @@ theorem Parallel.withinBlock (w : Parallel P Q x q L) (old : MarkedState P f c' 
     · exact Nat.le_trans (old.tended.mono hj g n) (Nat.le_of_eq fx)
     have e := old.tended.uniform hi n (by omega : i≤j) (by omega)
     omega
-  have t := u.append b (fun _ h l => old.palette.start hi n start (d.used ix) h l)
-  apply w.reuse old mq cut t (PrefixPlaces.still qx)
-  intro j hj jq
-  unfold setBlock
-  split
-  · rfl
-  rename_i h
-  by_cases e : j=i
-  · rw [e];rfl
-  change c' i=c' j
-  exact old.palette.block hi (by omega : i<j) (by have := d.le;omega) (by omega)
+  have t := u.widen b (F := c') (fun _ _ _ => rfl) (fun _ _ h l g k =>
+    Nat.lt_of_lt_of_le (old.palette.start hi n start (d.used ix) h l)
+      (old.palette.mono hi g (Nat.le_trans k (Nat.le_trans qx d.le))))
+  exact w.reuse old mq cut t (PrefixPlaces.still qx) (fun _ _ _ => rfl)
 
 theorem Tended.covers (v : Tended P f) (hi : 0<i) (n : i≤P.n) (eq : f i=x) :
     ∃ a, a≤i ∧ Start f a ∧ f a=x ∧ Bed P a x := by

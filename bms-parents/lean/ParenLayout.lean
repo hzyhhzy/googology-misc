@@ -22,7 +22,6 @@ theorem joinColors.after (hu : 0<u) : joinColors p q H F (q+u)=F (p+u) := by
 structure Layout (Q : Table h) (q : Nat) (g H : Nat → Nat) : Prop where
   house : ∀ ⦃i⦄, 0<i → i≤q → Housed Q g i
   closed : ClearAt g q
-  block : ∀ ⦃i j⦄, 0<i → i<j → j≤q → j≤g i → H i=H j
   aux : ∀ ⦃i j⦄, 0<i → i<j → j≤q → g i<j → H i=H j → Auxiliary Q j
 
 theorem Housed.map (u : Housed P f j) (l : f j≤a)

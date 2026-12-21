@@ -19,18 +19,7 @@ theorem joinLayout (old : MarkedState P f c' N) (mq : Q.Marked) (cut : ClearAt f
     (seats : Seats Q (joinColors p q H c') N) : InBounds Q N := by
   have len := w.size
   apply InBounds.build (f := joinEnds p q g f) mq _ (c' := joinColors p q H c') (N := N)
-  · refine ⟨seats,?_,?_⟩
-    · intro i j hi l n h
-      by_cases e : i≤q
-      · rw [joinEnds,if_pos e] at h
-        have jq := Nat.le_trans h (new.closed hi e)
-        rw [joinColors,if_pos e,joinColors,if_pos jq]
-        exact new.block hi l jq h
-      obtain ⟨u,rfl⟩ := Nat.exists_eq_add_of_le (by omega : q≤i)
-      obtain ⟨v,rfl⟩ := Nat.exists_eq_add_of_le (by omega : q≤j)
-      rw [joinEnds.after (by omega : 0<u)] at h
-      rw [joinColors.after (by omega : 0<u),joinColors.after (by omega : 0<v)]
-      exact old.palette.block (by omega) (by omega) (by omega) (by omega)
+  · refine ⟨seats,?_⟩
     intro i j hi l n h e
     by_cases jq : j≤q
     · rw [joinEnds,if_pos (by omega : i≤q)] at h

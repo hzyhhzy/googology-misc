@@ -9,7 +9,7 @@ variable {C G Z U V : Table h} {p q : Nat} {n c e : Nat} {f g : Nat → Nat}
 either the skipped address, or older targets of the original tree. -/
 structure ExtraPart (P Q : Table h) (x b m u q : Nat) : Prop where
   ext : ∀ ⦃y r⦄, b<y → y≤q → 0<r → Q.p y r≤b →
-    (Q.p y r=u ∧ r≤m) ∨ (Q.p y r<u ∧ ∃ z, b<z ∧ z<x ∧ P.p z r=Q.p y r)
+    (Q.p y r=u ∧ r≤m) ∨ (Q.p y r<u ∧ (0<Q.p y r → ∃ z, b<z ∧ z<x ∧ P.p z r=Q.p y r))
   calm : ∀ ⦃i y⦄, u<i → i<b → b<y → y≤q → Calm Q i y
   inside : ∀ ⦃i s d l⦄, 0<i → i<b → Incident Q i s d l → b<l → l≤q → Interior Q i d l
 
@@ -33,8 +33,9 @@ theorem orig (v : ExtraPart P Q x b m u q) (by0 : b≤y) (yq : y≤q) (hr : 0<r)
     · have eq : r=m := Nat.le_antisymm (Nat.le_of_not_gt (fun h => Nat.ne_of_gt lo (c h))) (by omega)
       exact ⟨x,m,.of_gt (by omega) n,by omega,by rw [eq,hit,w.edge]⟩
     exact .atSite (e.path (w.ascend.trans z.route.front)) (g (by omega)).symm
-  rcases v.ext l yq hr (Nat.le_of_lt hi) with ⟨h,a⟩|⟨_,z,bz,zx,g⟩
+  rcases v.ext l yq hr (Nat.le_of_lt hi) with ⟨h,a⟩|⟨_,old⟩
   · exact ⟨x,m,.of_gt (by omega) n,a,w.edge.trans h.symm⟩
+  obtain ⟨z,bz,zx,g⟩ := old lo
   exact .atSite (.of_gt (by omega) (by omega)) g
 
 theorem prov (v : ExtraPart P Q x b m u q) : Provenance P Q (b-1) q := by

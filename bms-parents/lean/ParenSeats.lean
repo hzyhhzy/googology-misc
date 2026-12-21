@@ -25,8 +25,11 @@ structure Seats (P : Table h) (c : Nat → Nat) (N : Nat) : Prop where
   mono : ∀ ⦃i j⦄, 0<i → i≤j → j≤P.n → c i≤c j
   room : ∀ ⦃i j⦄, 0<i → i≤j → j≤P.n → c i=c j → j+1-i≤capacity N (c i)
 
+/-- Different original positions may now belong to the same private
+interval. Only repetition beyond the end of an interval needs an
+explanation. This allows the entire retained tree at a weak return
+to be treated as a single interval. -/
 structure Palette (P : Table h) (f c : Nat → Nat) (N : Nat) : Prop extends Seats P c N where
-  block : ∀ ⦃i j⦄, 0<i → i<j → j≤P.n → j≤f i → c i=c j
   aux : ∀ ⦃i j⦄, 0<i → i<j → j≤P.n → f i<j → c i=c j → Auxiliary P j
 
 structure MarkedState (P : Table h) (f c : Nat → Nat) (N : Nat) : Prop where
