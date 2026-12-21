@@ -36,7 +36,7 @@ inductive OpenEdit (P : Table h) (x : Nat) (f : Nat → Nat) : Table h → Prop
   | direct {b m u p : Nat} : FreeSkip P x b m u f → Segment P b x p x →
       (P.take x).top=m → P.p x 1=b → p=P.prevWall b x → OpenEdit P x f (P.aim b m u x)
   | higher {b m u p t : Nat} : FreeSkip P x b m u f → Segment P b x p x →
-      Landing P x b m u t → P.inheritAt b m t≠P.take b → p=P.prevWall b x →
+      Landing P x b m u t → t=P.land b m u → P.inheritAt b m t≠P.take b → p=P.prevWall b x →
       OpenEdit P x f (P.stitch (P.inheritAt b m t) p)
   | last {b m u t : Nat} : FreeSkip P x b m u f → ReturnCase P x b m u t →
       OpenEdit P x f (P.returnStep x b m u t)
@@ -60,7 +60,7 @@ theorem OpenEdit.progress (e : OpenEdit P x f Q) : Advance P Q := by
     exact ⟨d.mq,d.up.lex,w.high z d g⟩
   | direct w z ht e eq =>
     exact w.direct z ht (by rw [eq];exact w.capped) e
-  | higher w z d n eq =>
+  | higher w z d _ n eq =>
     exact d.change z (by rw [eq];exact w.capped) n
   | last _ d => exact d.progress
 

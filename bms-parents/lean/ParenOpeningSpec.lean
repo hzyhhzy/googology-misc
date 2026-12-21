@@ -33,7 +33,7 @@ theorem FreeSkip.dispatch (w : FreeSkip P x b m u f) :
     rename_i bad
     exact GateInput.lower w z.right land same (fun t => bad (standardB_iff.mpr t))
   rename_i n
-  exact OpenEdit.higher w z land n rfl
+  exact OpenEdit.higher w z land rfl n rfl
 
 theorem Focus.openingSpec (w : Focus P x) (v : ClosedBlocks P f) :
     PlanOK P x f (P.opening x) := by
