@@ -57,7 +57,7 @@ def write_package(target, files):
         "lake-manifest.json": manifest().encode("utf8"),
         LICENSE: ((HERE if standalone else ORIG / "licenses") / LICENSE).read_bytes(),
     }
-    for name in ("verify.py", "bundle.py", "lean-toolchain", "README.zh-CN.md", ".gitignore"):
+    for name in ("verify.py", "bundle.py", "lean-toolchain", "README.md", "README.zh-CN.md", ".gitignore"):
         contents[name] = (HERE / name).read_bytes()
     for mod, f in files.items():
         path = f.name if mod.startswith("BM") else "shared/" + f.relative_to(SHARED).as_posix()

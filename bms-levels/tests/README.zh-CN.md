@@ -1,4 +1,4 @@
-# 离线网页与 Lean 算法的交叉测试
+# 离线网页与 Lean 算法的交叉测试 · [English](README.md)
 
 在 `lean/` 中运行过 `python verify.py` 并保留其构建产物后，安装带有 Node.js 的运行环境。在 `bms-levels/` 中执行
 

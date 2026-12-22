@@ -1,4 +1,4 @@
-# 标记父项标准化的 Lean 4 证明
+# 标记父项标准化的 Lean 4 证明 · [English](README.md)
 
 [`ParenVerified.lean`](ParenVerified.lean) 给出从绝对父地址到标准表的可执行接口。[`ParenNormalize.lean`](ParenNormalize.lean) 中的 `BM.Table.Parents.normalize_correct` 对每个 `P : BM.Table h` 和 `m : P.Marked` 证明，令 `Q := Parents.normalize P m`，则
 

@@ -1,4 +1,4 @@
-# 离线网页与 Lean 程序的对照测试
+# 离线网页与 Lean 程序的对照测试 · [English](README.md)
 
 先按[复核说明](../lean/README.zh-CN.md)构建，再在 `bms-parents` 目录运行。需要 Python 3.10 或以上和 Node.js 18 或以上，无须安装 npm 包。
 

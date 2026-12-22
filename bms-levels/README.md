@@ -1,67 +1,67 @@
-# 任意行 BMS 标准化 · 原版 BM4
+# BM4 normalization at arbitrary height · [中文版](README.zh-CN.md)
 
-给定任意有限行、有限列的合法标记层级表，求与它**同高、等秩的唯一标准表**。标准化可能缩短矩阵，也可能大幅增加列数。
+Given a valid finite BM4 level matrix, the converter finds the **unique standard matrix of the same height and rank**. Normalization can shorten a matrix or increase its width dramatically.
 
-## 先试一个三列例子
+## Try a three-column example
 
-下载 [index.html](index.html)，用支持 JavaScript 和 Web Worker 的浏览器直接打开。选择“按列输入”和“原版数值”，粘贴下列内容，点击“标准化”。
+Download [index.html](index.html) and open it in a browser with JavaScript and Web Worker support. Select 按列输入 (enter columns) and 原版数值 (ordinary levels). Paste the following input and click 标准化 (normalize).
 
 ```text
 ()(1,1)(2,2,1)
 ```
 
-输出为 `(0,0,0)(1,1,1)`。展开“查看输入的数值深度与父地址”，可以看到原输入的父地址为 `(0,0,0)(1,1,0)(2,2,2)`。把这串地址粘回输入框，切换到“原版父地址”，可复算出相同的标准式。
+The output is `(0,0,0)(1,1,1)`. Expand 查看输入的数值深度与父地址 to inspect the input’s depths and parent addresses. Copy the addresses `(0,0,0)(1,1,0)(2,2,2)` back into the input box, select 原版父地址 (ordinary parent addresses), and normalize again. You should get the same result.
 
-## 怎样读入一张表
+## Input formats
 
-每对括号是一列，列内从第 1 行开始写非负整数。矩阵至少有一行一列，高度取最长一列的长度，最小为 1。短列在末尾补零，`()` 表示全零列。要保留全零的高行，在任意一列写足所需行数即可。
+Each pair of parentheses gives one column of nonnegative integers, starting with row 1. Enter at least one column. The height is the length of the longest column, with a minimum of one. Short columns are padded with trailing zeros, so `()` denotes a zero column. To retain higher rows of zeros, write out the full height in at least one column.
 
-- **逐级数值**。首列全为零。每列从第 1 行起可以有一段正数，出现零后只能是零。第 1 行向左找最近的严格较小值。第 `r > 1` 行从本列在第 `r−1` 行的父项出发，沿该行父链向前走，取第一个在第 `r` 行数值严格较小的列。无父项时数值为 0，有父项时必须恰比父项在本行的数值大 1。例如 `()(1)(2,2)` 末列第 2 行的父项值为 0，只能填 1，填 2 会被拒绝。
-- **父地址**。列号从 1 起，0 表示无父项，正地址必须指向更早的列。先计算每格在本行的父链深度，再对这些深度执行上面的查找，必须逐格还原原地址。例如 `(0)(0)(1)` 的深度也为 `(0)(0)(1)`，但回读时末列会指向更近的第 2 列，因此输入无效。这里的父地址只用于表示可回读的原版层级表。
+- **Levels.** The first column is all zeros. In each column, positive entries must precede all zeros. In row 1, search left for the nearest strictly smaller entry. In row `r > 1`, start at this column’s parent in row `r−1` and follow that row’s parent chain. Choose the first column with a strictly smaller entry in row `r`. A cell without a parent must be zero. Otherwise its value must be exactly one greater than its parent’s value in the same row. For example, `()(1)(2,2)` is invalid because the last cell in row 2 has a parent of value 0, so the cell must contain 1.
+- **Parent addresses.** Columns start at 1. Zero means no parent, and positive addresses must point left. Compute the length of each cell’s parent chain within its row. Applying the level rule to those depths must recover every original address. For example, `(0)(0)(1)` yields the same depths, but the search from the last column selects the nearer column 2. This converter therefore rejects the input. The [marked-parent converter](../bms-parents/README.md) accepts it.
 
-## 标准表和换算算法
+## Standard matrices and normalization
 
-高度为 `h` 的[对角表](lean/BMTable.lean)在第 `i` 列各行都填 `i−1`。从某张同高对角表出发，每步把非空表 `P` 换成它的[基本列展开](lean/BMTurn.lean) `P.expand k`，其中 `k` 可取任意自然数。经有限步（允许零步）能到达的表称为[标准表](lean/BMOrder.lean)。等秩指这条展开关系的[良基秩](lean/BMAcc.lean)相等。
+In a [diagonal matrix](lean/BMTable.lean) of height `h`, every entry of column `i` is `i−1`. A [standard matrix](lean/BMOrder.lean) is reachable from some diagonal matrix of the same height by finitely many steps, possibly zero. Each step replaces a nonempty matrix `P` by a [fundamental-sequence expansion](lean/BMTurn.lean) `P.expand k` for any natural number `k`. The rank is the [well-founded rank](lean/BMAcc.lean) of this expansion relation.
 
-1. 将输入读成父表。从同宽对角表开始比较，遇到差异时按首个失配位置截取前缀，展开后取回目标宽度。[这一判定过程](lean/BMGreedy.lean)恰好识别标准表，已标准的输入保持原样。
-2. 对非标准表，找出[第一个不标准的前缀](lean/BMLocate.lean)，沿同宽下降找到下一步就会变为标准的临界表。利用下一步所得标准表的生成过程，定位需要改写的复制块。
-3. [每轮改写](lean/BMAdvance.lean)按位置删除兄弟块、提升块首，或把块内的父地址映回原块，并处理后续列的引用。改写保持秩，字典序严格上升。每段循环有宽度上界，在固定高度下只能经历有限多张表。
+1. Read the input as a parent matrix. Start comparing from the diagonal matrix of the same width. At the first mismatch, take the corresponding prefix, expand it, and truncate to the target width. This [test](lean/BMGreedy.lean) recognizes exactly the standard matrices. Those inputs remain unchanged.
+2. Find the [first nonstandard prefix](lean/BMLocate.lean). Follow the descent at fixed width until one more step would give a standard matrix. The way that next matrix was generated identifies the copied block to edit.
+3. Each [rewrite](lean/BMAdvance.lean) deletes a sibling block, raises the first entry of a block, or maps parent addresses back into the original block. It also updates references from later columns. Rank stays constant and lexicographic order strictly increases. Each loop has a width bound, so at fixed height only finitely many matrices can occur.
 
-“逐行分离”和“稀疏分离”在改写前分别执行完整或按需的分离预处理。“通用改写”先走快速步骤，若下一步超过快速阶段的宽度限制，则从原输入重新走稀疏分离。“自动选择”还会识别两行四份复制族和上升链，使用压缩公式按列取值。
+逐行分离 separates rows in advance. 稀疏分离 separates only where needed. 通用改写 tries fast rewrites first and restarts from the original input with sparse separation if the next step would exceed the width limit. 自动选择 also recognizes the two-row and rising-chain families below and can retrieve individual columns by formula.
 
-## 两行也能指数增长
+## Exponential growth in two rows
 
-在[两行四份复制族](lean/two/README.zh-CN.md)中，每加一整层，输入增加 6 列，标准式的列数从 `w` 变为 `4w + 3`。最外层还可以在两边各省去 2 列。点“两行指数 · 20 → 317”可以看到下面的例子。
+In the [two-row family](lean/two/README.md), a full layer adds six input columns and changes the output width from `w` to `4w + 3`. The outermost layer can omit two columns on each side of this calculation. Select 两行指数 · 20 → 317 to see this example.
 
-| 阶段 | 输入列数 | 标准式列数 |
+| Stage | Input width | Standard width |
 | --- | ---: | ---: |
-| 起始 | 4 | 4 |
-| 第一整层 | 10 | 4 × 4 + 3 = 19 |
-| 第二整层 | 16 | 4 × 19 + 3 = 79 |
-| 最外层 | 20 | 4 × 79 + 1 = 317 |
+| Base | 4 | 4 |
+| First full layer | 10 | 4 × 4 + 3 = 19 |
+| Second full layer | 16 | 4 × 19 + 3 = 79 |
+| Shortened outer layer | 20 | 4 × 79 + 1 = 317 |
 
-点“用通用改写复算”可以核对这 317 列。另一个“试算两行 122 列”示例从 2 列开始加 20 整层，公式给出 `3 × 4²⁰ − 1 = 3,298,534,883,327` 列。输入列号 `3298534883327` 定位到末列，切换显示方式可以看到数值 `(6,0)` 和父地址 `(2473901162496,0)`，无需展开前面的列。
+Click 用通用改写复算 to check the 317 columns with the general algorithm. The example 试算两行 122 列 starts from two columns and adds 20 full layers. The formula gives `3 × 4²⁰ − 1 = 3,298,534,883,327` columns. Enter `3298534883327` as the column number to inspect the last column. Switching display modes gives levels `(6,0)` and parent addresses `(2473901162496,0)` without enumerating the preceding columns.
 
-## Lean 4 已证明哪些结论
+## What Lean proves
 
-[主定理](lean/BMVerified.lean)适用于任意有限高度和宽度的原版层级表。`normalize_correct` 给出标准性、等秩、同高唯一性及输出宽度界。`normalize_fixed` 刻画已标准的输入，`methods_agree` 证明 Lean 的各通用路线结果相同。`columns_iff` 把结论接到按列读写的接口，`convert_result` 保证合法输入的结果非空，数值和父地址均能回读。
+The [main results](lean/BMVerified.lean) cover all finite heights and widths. `normalize_correct` proves standardness, rank preservation, uniqueness at fixed height, and a width bound. `normalize_fixed` characterizes the fixed points. `methods_agree` proves agreement among the general Lean methods. `columns_iff` specifies the column interface. `convert_result` proves that a valid input gives a nonempty result that can be read back in either format.
 
-对 `h` 行 `n` 列的合法输入，标准式列数至多为
+For a valid input of height `h` and width `n`, the output width is at most
 
 $$
 2^{\min\left(\binom{n}{2},\,(n-1)\max(1,h-1)\right)}.
 $$
 
-两项补充证明给出了压缩公式的精确列数，还证明每个有效位置的父地址和层级值与通用算法一致。
+Two additional proofs establish exact widths and agreement with the general algorithm on parent addresses and levels at every valid position.
 
-- **[固定两行](lean/two/TowerVerified.lean)**。从任意宽度 `b ≥ 2` 的底块开始，加 `L ≥ 1` 个完整层，输入有 `b + 6L` 列，标准式有 `(b + 1) × 4^L − 1` 列。若简化最外层，两者各减 2 列。即使固定 `b = 2` 并只加完整层，输出长度也随输入长度呈指数增长。[识别器](lean/two/TowerRead.lean)对应网页选取的 `b = 2` 和 `b = 4` 两种情形。
-- **[上升链](lean/extensions/README.zh-CN.md)**。若链上有 `f` 次分裂，标准式恰有 `3 × 2^f` 列。[上升链定理](lean/extensions/RiseVerified.lean)还给出一族例子，对每个 `n ≥ 4`，输入为 `2n−5` 行、`n` 列，标准式有 `3 × 2^(n−3)` 列。
+- **[Two rows](lean/two/TowerVerified.lean).** For a base of width `b ≥ 2` and `L ≥ 1` full layers, the input has `b + 6L` columns and the output has `(b + 1) × 4^L − 1`. Shortening the outer layer subtracts two from both widths. Even the fixed base `b = 2` with full layers gives exponential growth. The [recognizer](lean/two/TowerRead.lean) covers the two bases used by the page, `b = 2` and `b = 4`.
+- **[Rising chains](lean/extensions/README.md).** A chain with `f` splits has exactly `3 × 2^f` output columns. The [theorem](lean/extensions/RiseVerified.lean) gives, for every `n ≥ 4`, an input with `2n−5` rows and `n` columns whose standard form has `3 × 2^(n−3)` columns.
 
-**验证边界**。网页保留了早期的“尚未完成形式化验证”提示。[通用证明说明](lean/README.zh-CN.md)中的 `ordinary-bms.html` 对应这里的 `index.html`。Lean 已证明通用算法的正确性和终止性，以及上述两类压缩公式与按列查询的正确性。JavaScript 与 Lean 实现对所有输入的等价性、文本解析及浏览器交互仍在证明范围外。超大输入可能耗尽时间或内存。
+**Scope.** The page still displays an early notice that formal verification is incomplete. The [general proof guide](lean/README.md) calls this page `ordinary-bms.html`. In this repository it is `index.html`. Lean proves termination and correctness of the general algorithm and verifies the two formulas and column queries. Equivalence of the JavaScript and Lean implementations for every input, text parsing, and browser interactions remain outside the proofs. Large inputs can exhaust time or memory.
 
-## 复核步骤
+## Verification
 
-准备 Python 3.10 或更高版本、Git 和带 Lake 的 Lean 4.33.1。网页交叉测试另需 Node.js。从仓库根目录开始，依次运行以下命令。首次获取依赖和 Mathlib 缓存需要联网。
+Install Python 3.10 or later, Git, and Lean 4.33.1 with Lake. The page comparisons also require Node.js. From the repository root, run the following commands. The first setup downloads dependencies and the Mathlib cache.
 
 ```sh
 cd bms-levels/lean
@@ -72,15 +72,15 @@ cd ..
 python tests/compare.py
 ```
 
-| 步骤 | 检查内容 |
+| Step | Checks |
 | --- | --- |
-| [通用证明](lean/verify.py) | 从源码编译 175 个 BM 模块和 13 个共享模块，运行 [13 个实例](lean/BMExamples.lean)，检查 [23 项公理依赖](lean/BMAudit.lean)。 |
-| [上升链扩展](lean/extensions/verify_extensions.py) | 编译 26 个模块，运行 [32 个小例和一次 100 列输入的末列查询](lean/extensions/RiseTests.lean)，检查 4 项公理依赖。 |
-| [两行扩展](lean/two/verify_two.py) | 编译 21 个模块，运行 [18 个小例和一次 122 列输入的末列查询](lean/two/TowerTests.lean)，检查 4 项公理依赖。带 `--page` 时还会对照 [28 组输入的 7,724 个列位置](lean/two/CheckTwo.lean)，逐列核对网页与 Lean 的父地址和层级值。 |
-| [网页交叉测试](tests/README.zh-CN.md) | 用 Node.js 运行网页内的算法，与 Lean 的 `BM.Table.columns` 比较 139 次，逐项核对拒绝结果或完整输出，含两种压缩公式的小例。 |
+| [General proof](lean/verify.py) | Rebuild 175 BM and 13 shared modules, run [13 examples](lean/BMExamples.lean), and audit [23 axiom reports](lean/BMAudit.lean). |
+| [Rising chains](lean/extensions/verify_extensions.py) | Build 26 modules, run [32 small cases and a last-column query for a 100-column input](lean/extensions/RiseTests.lean), and audit four reports. |
+| [Two rows](lean/two/verify_two.py) | Build 21 modules, run [18 small cases and a last-column query for a 122-column input](lean/two/TowerTests.lean), and audit four reports. With `--page`, compare addresses and levels in the page and Lean at [7,724 positions across 28 inputs](lean/two/CheckTwo.lean). |
+| [Page comparisons](tests/README.md) | Run the page with Node.js and compare 139 outcomes with `BM.Table.columns`, including rejected inputs, full outputs, and small examples of both formulas. |
 
-已有依赖时可去掉 `--setup`，内存受限时可给 `verify.py` 加 `--jobs 1`。后三步使用第一步生成的 `lean/.build/lean`。三个证明脚本只允许 `propext`、`Classical.choice`、`Quot.sound` 这三项公理依赖。共享模块可能报告已有的弃用或代码风格警告。交叉测试仅覆盖所选样例。两个网页测试都会执行 HTML 中的脚本，仅使用可信的本地副本。
+Omit `--setup` if the dependencies are available. Use `--jobs 1` with `verify.py` to reduce memory use. The last three checks reuse `lean/.build/lean` from the first. The proof scripts allow only `propext`, `Classical.choice`, and `Quot.sound`. Some shared modules may emit deprecation or style warnings. The page tests cover selected cases and execute the supplied HTML scripts. Use a trusted local copy.
 
-[SHA256SUMS](lean/SHA256SUMS) 原样保留通用证明包的 196 项校验值，范围不含网页、两项扩展或交叉测试。有 `sha256sum` 时可在 `bms-levels/lean` 中运行 `sha256sum -c SHA256SUMS`。
+[SHA256SUMS](lean/SHA256SUMS) covers the 197 files of the general proof bundle, including both versions of its guide. The page, extensions, and cross-checks are separate. Run `sha256sum -c SHA256SUMS` in `bms-levels/lean` if `sha256sum` is available.
 
-[共享证明中的第三方模块](lean/shared/OrdinalFormal/ReflectionTransport.lean)保留原始来源和修改说明，所附 [Apache 2.0 许可文本](lean/1Y-Apache-2.0.txt)适用于相应的第三方代码。
+The [third-party module in the shared proofs](lean/shared/OrdinalFormal/ReflectionTransport.lean) retains its provenance and modification notes. The included [Apache 2.0 license](lean/1Y-Apache-2.0.txt) applies to that code.

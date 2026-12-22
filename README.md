@@ -1,10 +1,11 @@
-# Googology 杂集
+# Googology Miscellany · [中文版](README.zh-CN.md)
 
-按题目收集大数研究中的算法、例子和证明。每个题目都有独立目录，使用方法和复核步骤见各自的说明。
+Algorithms, examples, and proofs in googology. Each project includes instructions for checking the results.
 
-| 题目 | 内容 | 入口 |
+| Topic | Result | Resources |
 | --- | --- | --- |
-| [任意行 BMS 标准化](bms-levels/README.md) | 求原版 BM4 标记层级表的唯一同高等秩标准式 | [离线换算器](bms-levels/index.html) · [Lean 4 证明](bms-levels/lean/README.zh-CN.md) |
-| [标记父项 BMS 标准化](bms-parents/README.md) | 父地址允许跳过更近候选，高行正地址须在上一行的祖先链上 | [离线换算器](bms-parents/index.html) · [Lean 4 证明](bms-parents/lean/README.zh-CN.md) |
+| [BM4 normalization at arbitrary height](bms-levels/README.md) | Find the unique standard matrix with the same height and rank as a valid BM4 level matrix. | [Offline converter](bms-levels/index.html) · [Lean 4 proof](bms-levels/lean/README.md) |
+| [BMS with marked parents](bms-parents/README.md) | Parents may skip nearer candidates. Each positive address above the first row must lie on the previous row’s ancestor chain. | [Offline converter](bms-parents/index.html) · [Lean 4 proof](bms-parents/lean/README.md) |
+| [SCG and SSCG](scg/README.md) | Both have maximal order type $\alpha=\psi_0(\Omega_\omega\cdot(\Omega_3+1))$ and the same growth rate as $F_\alpha$. | [Precise bounds](scg/DETAILS.md) · [Lean 4 proof](scg/lean/README.md) |
 
-使用换算器只需下载对应的 HTML 文件，用浏览器打开。GitHub 的文件预览会显示源码。
+To use either converter, download its HTML file and open it in a browser. GitHub’s preview shows the source. The interfaces are in Chinese, and the English guides identify the controls by their on-screen labels.

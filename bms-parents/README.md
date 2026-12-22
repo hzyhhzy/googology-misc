@@ -1,43 +1,43 @@
-# 任意行标记父项 BMS 标准化
+# BMS normalization with marked parents at arbitrary height · [中文版](README.zh-CN.md)
 
-给定一张用绝对地址指定父项的表，求与它**同高、等秩的唯一标准表**。可以跳过较近的父项。高行的每个正地址仍须在同列上一行的严格祖先链上。
+Specify parents by absolute column number to find the **unique standard matrix of the same height and rank**. You may skip nearer parents. Each positive address above the first row must lie on the strict ancestor chain of the same column in the preceding row.
 
-[下载离线换算器](index.html) · [Lean 4 证明与复核](lean/README.zh-CN.md) · [网页对照测试](tests/README.zh-CN.md)
+[Offline converter](index.html) · [Lean 4 proof and verification](lean/README.md) · [Page comparisons](tests/README.md)
 
-## 先试一例
+## Try an example
 
-下载 `index.html`，在支持 JavaScript 和 Web Worker 的浏览器里打开，按列输入
+Download `index.html`, open it in a browser supporting JavaScript and Web Workers, and enter these columns.
 
 ```text
 (0,0)(1,0)(2,0)(3,1)
 ```
 
-第 4 列的第一行祖先链为 `3 → 2 → 1 → 0`，第二行可以直接填 1。点击“标准化”，得到 **`(0,0)(1,1)`**。若改填第 3 列作为第二行的父项，输入就是另一张表。网页可以点选单元格检查父地址和祖先链。
+The first-row ancestor chain of column 4 is `3 → 2 → 1 → 0`, so row 2 may point directly to 1. Click 标准化 (normalize) to obtain **`(0,0)(1,1)`**. Choosing column 3 as the second-row parent would define a different input. Click a cell to inspect its address and ancestor chain.
 
-## 输入约定
+## Input rules
 
-- 一对括号是一列，列号从 1 开始。0 表示无父项。每列从第 1 行写起，尾部省略的格子补零，空列 `()` 表示全零。输入至少一列，高度取最长一列的长度，最小为 1。
-- 第 `i` 列的地址须小于 `i`。第一行可以任取更早的列。对第 `r+1` 行，从本列的第 `r` 行父项出发，沿第 `r` 行反复找父项，遇到的每个正地址都可选。若中途填 0，则同列更高各行只能填 0。
-- 按行输入时，每行写在单独一行，各格以空格分开。按列输入多位地址时请用括号和逗号，例如 `(12,3,0)`。
-- 输出可以切换为“父地址”或“层级”。层级是一格沿本行父链走到无父列所需的步数。网页的输入始终读作绝对父地址。要从原版数值输入，请用[原版 BM4 换算器](../bms-levels/README.md)。
+- Each pair of parentheses denotes one column. Columns start at 1, and 0 means no parent. List entries from row 1 upward. Trailing entries default to zero, and `()` is a zero column. Supply at least one column. The height is the longest column length, with a minimum of one.
+- Each address in column `i` must be less than `i`. The first row can point to any earlier column. For row `r+1`, start at the same column’s parent in row `r` and repeatedly follow parents in row `r`. Any positive address you reach is eligible. After a zero, all higher entries in that column must be zero.
+- In row mode, put each row on a separate line with spaces between entries. In column mode, delimit multi-digit addresses with parentheses and commas, as in `(12,3,0)`.
+- Switch the output between 父地址 (parent addresses) and 层级 (levels). A level counts the steps along the current row’s parent chain to a column with no parent. This page always reads absolute addresses. For level inputs use the [ordinary BM4 converter](../bms-levels/README.md).
 
-| 例子 | 说明 |
+| Input | Interpretation |
 | --- | --- |
-| `(0)(0)(1)` | 合法标记表。第 3 列跳过第 2 列，标准式为 `(0)(1)`。 |
-| `(0,0)(1,0)(2,2)(2,1)(2,2)` | 合法标记表。标准式为 `(0,0)(1,1)(2,2)`。 |
-| `(0,0)(0,0)(2,0)(3,1)` | 第 4 列第一行只能到达 3 和 2，第二行的地址 1 不合法。 |
-| `(0)(2)` | 第 2 列不能指向自己。 |
+| `(0)(0)(1)` | Valid. Column 3 skips column 2. The standard form is `(0)(1)`. |
+| `(0,0)(1,0)(2,2)(2,1)(2,2)` | Valid. The standard form is `(0,0)(1,1)(2,2)`. |
+| `(0,0)(0,0)(2,0)(3,1)` | Invalid. The first-row chain of column 4 reaches only 3 and 2, so row 2 cannot point to 1. |
+| `(0)(2)` | Invalid. Column 2 points to itself. |
 
-[原版父地址](../bms-levels/README.md)还要求把各格转成层级后，用最近较小值规则能还原每一个父地址。在这个子域内，[`normalize_ordinary`](lean/ParenNormalize.lean) 证明两套程序的结果相同。
+[Ordinary parent matrices](../bms-levels/README.md) additionally require the nearest-smaller rule applied to the levels to recover every parent. On this domain, [`normalize_ordinary`](lean/ParenNormalize.lean) proves that the two converters agree.
 
-## 标准化的含义
+## What normalization means
 
-高度为 `h` 的对角表在第 `i` 列的每一行都填 `i−1`。从某张同高对角表出发，沿[BMS 基本列展开](../bms-levels/lean/BMTurn.lean)走有限步（可以零步）得到的表称为标准表。等秩是指这个展开关系的[良基秩](../bms-levels/lean/BMAcc.lean)相等。标准化保留秩，列数既可能减少也可能增加。
+In a diagonal matrix of height `h`, every entry of column `i` equals `i−1`. A matrix is standard if it can be reached from a diagonal matrix of the same height by finitely many [BMS fundamental-sequence expansions](../bms-levels/lean/BMTurn.lean), including zero steps. Rank refers to the [well-founded rank](../bms-levels/lean/BMAcc.lean) of that relation. Normalization preserves rank and can increase or decrease the number of columns.
 
-[Lean 程序](lean/ParenVerified.lean)读取父地址，检查合法性，并对每个合法输入给出标准式。总正确性证明覆盖任意有限行数和列数，包括超出测试规模的输入。快速路线逐步检查局部条件，在满足原版输入要求时可以直接调用原版程序。如果它没有给出答案，程序从原输入重启参考路线。[`withLimit_eq`](lean/ParenNormalize.lean) 证明尝试次数不会影响结果。
+The [Lean program](lean/ParenVerified.lean) reads addresses, checks validity, and returns the standard form of each valid input. Its total correctness proof covers arbitrary finite sizes. The fast method checks local conditions at each step and can invoke the ordinary converter when its input requirements hold. If the attempt fails, the reference method restarts from the original input. The theorem [`withLimit_eq`](lean/ParenNormalize.lean) proves that the attempt limit never changes the result.
 
-离线网页使用单独编写的 JavaScript，带批量投影和进度显示。仓库提供对照测试，Lean 定理直接验证的对象是 Lean 实现。勾选“只用参考算法”可能明显变慢。参考路线预处理后若有 `N` 列，后续工作表至多 `2^(N−1)` 列，且 `N ≤ n+(n−1)(h−1)`。这是列数上界，运行时间可能很长。停止按钮终止当前网页计算，中间表不会被当成答案。
+The offline page has a separate JavaScript implementation with batch projection and progress reporting. The repository includes comparison tests. The Lean theorems apply directly to the Lean implementation. Selecting 只用参考算法 (reference algorithm only) may slow the run considerably. If reference preprocessing produces `N` columns, later working matrices have width at most `2^(N−1)`, with `N ≤ n+(n−1)(h−1)`. The bound concerns width. Runs can still take a long time. Stopping a run discards intermediate matrices.
 
-## 不限制祖先链时
+## Dropping the ancestor requirement
 
-对仅要求地址严格向左的表，[`ParenRank.lean`](lean/ParenRank.lean) 已证明展开良基、同高等秩的标准代表存在且唯一。[`ParenLoose.lean`](lean/ParenLoose.lean) 还验证了一个不满足祖先链条件的具体例子。这里的通用可执行换算器只接受满足祖先链条件的输入。
+For matrices whose only restriction is that all addresses point left, [ParenRank.lean](lean/ParenRank.lean) proves well-foundedness and existence and uniqueness of a same-height standard representative of equal rank. [ParenLoose.lean](lean/ParenLoose.lean) verifies a specific example that violates the ancestor requirement. The general executable converter on this page accepts only inputs satisfying that requirement.
