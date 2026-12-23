@@ -4,3 +4,5 @@
 /bms-levels/index.html -text !eol
 /bms-levels/lean/** -text !eol
 /bms-levels/lean/1Y-Apache-2.0.txt whitespace=cr-at-eol
+/bms-free/index.html -text !eol
+/bms-free/engine/*.gz binary

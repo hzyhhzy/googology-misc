@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BMS 标准化 · 三模式换算器</title>
+<link rel="icon" href="data:,">
+<style>{{style}}</style>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3V7"/></symbol>
+ <symbol id="open" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+</svg>
+<main>
+<header>
+ <div class="brand">
+  <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="12" fill="#0e655b"/><g fill="none" stroke="#f3fffa" stroke-width="2" stroke-linecap="round"><path d="M13 11h-3v24h3m20-24h3v24h-3"/></g><g fill="#93dec1"><circle cx="17" cy="30" r="2"/><circle cx="23" cy="23" r="2"/><circle cx="29" cy="16" r="2"/></g><path fill="#f3fffa" d="M15 14h4v4h-4zm0 7h4v4h-4zm6-7h4v4h-4zm6 7h4v4h-4zm-6 7h4v4h-4zm6 0h4v4h-4z"/></svg>
+  <div><h1>BMS 标准化</h1><span class="eng" lang="en">Bashicu Matrix System</span></div>
+ </div>
+ <div class="right"><span class="offline"><i></i>本地离线计算</span><button class="link" id="help"><svg><use href="#info"/></svg>使用说明</button></div>
+</header>
+<nav aria-label="输入模式" id="modes">
+ <button data-mode="levels" aria-pressed="false"><span class="num">01</span><span>标记层级<small>按原版 BM4 层级寻找父项</small></span></button>
+ <button data-mode="parents" aria-pressed="false"><span class="num">02</span><span>标记父项<small>高行父项须在相邻低行祖先链上</small></span></button>
+ <button data-mode="free" aria-pressed="true"><span class="num">03</span><span>任意标记父项<small>每格可独立指定任一更早列</small></span></button>
+</nav>
+<section class="workspace">
+ <div class="panel">
+  <div class="bar">
+   <h2><label for="source">输入矩阵</label></h2>
+   <div class="choice" id="layout" aria-label="输入排列" role="group">
+    <button data-value="columns" aria-pressed="true">按列</button><button data-value="rows" aria-pressed="false">按行</button>
+   </div>
+  </div>
+  <textarea id="source" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tip">(0,0,0)(1,1,1)(0,2,1)</textarea>
+  <p class="tip" id="tip"></p>
+  <div class="examples"><span>试一例</span><div id="examples"></div></div>
+  <div class="actions">
+   <button id="run" class="primary">标准化 <svg><use href="#arrow"/></svg></button>
+   <button id="clear" class="secondary">清空</button>
+   <span class="key">Ctrl + Enter</span>
+  </div>
+ </div>
+ <div class="panel out">
+  <div class="bar">
+   <h2>标准式</h2>
+   <div class="choice" id="format" role="group" aria-label="输出表示">
+    <button data-value="parents" aria-pressed="true">父地址</button><button data-value="levels" aria-pressed="false">层级</button>
+   </div>
+  </div>
+  <div id="answerBox"><textarea id="answer" aria-label="标准式文本" readonly spellcheck="false" hidden></textarea>
+   <div id="message" role="status" aria-live="polite"><strong id="headline">正在准备换算器</strong><span id="explain"></span></div>
+  </div>
+  <div class="meta"><span id="state" aria-live="polite"></span><span id="size"></span></div>
+  <div id="outputTip" class="sub"></div>
+  <div class="actions"><button class="secondary" id="copyAnswer" disabled><svg><use href="#copy"/></svg><span>复制结果</span></button><button class="link" id="reuse" disabled>用作输入</button><span id="elapsed"></span></div>
+ </div>
+</section>
+<section class="card" id="comparison" hidden>
+ <div class="bar"><h2>矩阵对照</h2><span class="muted" id="caption"></span></div>
+ <div class="matrices">
+  <div class="matrix"><div class="bar"><h3 id="inputTitle"></h3><span class="muted" id="inShape"></span></div><div class="scroll" id="original"></div></div>
+  <div class="matrix"><div class="bar"><h3 id="outputTitle"></h3><span class="muted" id="outShape"></span></div><div class="scroll" id="normalized"></div></div>
+ </div>
+ <p class="readout" id="selection" aria-live="polite"></p>
+ <details id="evidence">
+  <summary>换算依据 <span id="ruleKind"></span><svg><use href="#open"/></svg></summary>
+  <p id="basis"></p><code id="trace"></code>
+ </details>
+</section>
+<footer>
+ <span>任意标记父项仅在现有规则能完成推导时给出结果。其余显示“尚未解决”。</span>
+ <button class="link" id="about">运行环境与许可</button>
+</footer>
+<noscript>此离线网页需要启用 JavaScript 和 WebAssembly。</noscript>
+</main>
+<dialog id="guide">
+ <div class="bar"><h2>使用说明</h2><button class="close" aria-label="关闭说明">×</button></div>
+ <h3>三种模式怎样选</h3>
+ <p><b>标记层级</b>　输入原版 BM4 数值。第一行向左找最近的较小值，之后各行从相邻低行父项出发沿该行祖先链寻找。无父时层级为 0，有父时恰比父项高 1。</p>
+ <p><b>标记父项</b>　填绝对列号。高行的正父地址必须是同列相邻低行的严格祖先，可以越过较近的祖先。</p>
+ <p><b>任意标记父项</b>　第 i 列任一行都可填 0 至 i−1。低行无父时，高行仍能指定父项。程序使用有纸面证明的规则及其组合，包含尚未在 Lean 中完整形式化的部分。没有完整推导时不返回猜测。</p>
+ <h3>如何输入</h3>
+ <p>列号从 1 开始，0 表示无父。每列从第 1 行写起，可省略末尾的零。<code>()</code> 是全零列。用 <code>(0,0)(0,1)(2,1)</code> 或 <code>00 01 21</code>。多位数字请用括号与逗号，如 <code>(12,3)</code>。按行时每行一行数，格间以空格分开，第 1 行写在最上方。</p>
+ <h3>如何读结果</h3>
+ <p>输出是与输入同高、展开树同秩的标准表。父地址和层级是同一张输出表的两种表示。左侧矩阵显示本次输入的含义。点击格子可查看对应的父链。</p>
+ <p>修改内容会清除旧答案。点击“停止”可终止较长计算。资源不足或计算中断时不会把部分结果当作答案。所有计算都在本机完成。</p>
+</dialog>
+<dialog id="licenses">
+ <div class="bar"><h2>运行环境与许可</h2><button class="close" aria-label="关闭许可">×</button></div>
+ <pre id="licenseText"></pre>
+</dialog>
+<script id="notices" type="application/json">{{notices}}</script>
+<script type="application/json" id="assets">{{assets}}</script>
+<script>{{app}}</script>
+</body>
+</html>

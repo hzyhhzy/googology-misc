@@ -1,0 +1,14 @@
+BMS 三模式换算器 · 离线运行环境
+
+The equations, solver sources and interface are included in this repository.
+This file embeds the following prebuilt runtime components from pyodide@0.27.7.
+The accompanying JavaScript worker provides the runtime's own files from memory.
+
+Pyodide 0.27.7, Mozilla Public License 2.0
+Source and complete build instructions: https://github.com/pyodide/pyodide/tree/0.27.7
+Package: https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz
+Python 3.12.7, Python Software Foundation License
+Source: https://github.com/python/cpython/tree/v3.12.7
+Emscripten 3.1.58, license notices below
+Source: https://github.com/emscripten-core/emscripten/tree/3.1.58
+See also the third-party notices distributed in the upstream sources.
